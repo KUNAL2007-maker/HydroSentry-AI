@@ -175,17 +175,18 @@ footer{
 .block-container{
   max-width:100% !important;
   margin-inline:0 !important;
-  padding-top:max(1.2rem, calc(var(--safe-top) + 1.2rem)) !important;
-  padding-bottom:max(3rem, calc(var(--safe-bottom) + 2rem)) !important;
+  padding-top:max(0.75rem, calc(var(--safe-top) + 0.75rem)) !important;
+  padding-bottom:max(2.5rem, calc(var(--safe-bottom) + 1.5rem)) !important;
   padding-left:max(clamp(0.75rem, 1.8vw, 1.75rem), var(--safe-left)) !important;
   padding-right:max(clamp(0.75rem, 1.8vw, 1.75rem), var(--safe-right)) !important;
   width:100% !important;
 }
-/* Give top clearance whenever the floating "Basin / Menu" button is visible */
+/* Give compact top clearance ONLY when the floating "Basin / Menu" pill is shown */
 .stApp:has([data-testid="stExpandSidebarButton"]) .block-container,
 .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) .block-container,
+.stApp:has([data-testid="stSidebar"][data-collapsed="true"]) .block-container,
 .stApp:has([data-testid="collapsedControl"]) .block-container{
-  padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
+  padding-top:max(3.65rem, calc(var(--safe-top) + 3.45rem)) !important;
 }
 
 /* focus visibility (a11y) ------------------------------------------------ */
@@ -282,7 +283,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   justify-content:center !important;
   gap:6px !important;
   position:fixed !important;
-  top:max(10px, calc(var(--safe-top) + 10px)) !important;
+  top:max(8px, calc(var(--safe-top) + 8px)) !important;
   left:max(12px, calc(var(--safe-left) + 12px)) !important;
   z-index:999999 !important;
   background:var(--brand) !important;
@@ -389,7 +390,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* command header --------------------------------------------------------- */
 .hs-cmd{ display:flex; align-items:flex-end; justify-content:space-between;
-  gap:clamp(8px, 2vw, 16px); flex-wrap:wrap; margin:2px 0 14px; width:100%; }
+  gap:clamp(8px, 2vw, 16px); flex-wrap:wrap; margin:0 0 12px; width:100%; }
 .hs-cmd__title{ font-size:clamp(18px, 3.4vw, 26px); font-weight:700; color:var(--brand); line-height:1.2; word-break:break-word; }
 .hs-cmd__sub{ font-size:clamp(12px, 1.2vw, 13.5px); color:var(--muted); margin-top:3px; word-break:break-word; }
 
@@ -634,6 +635,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* simplified human-friendly summary tiles & status banners --------------- */
 .hs-simple-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; width:100%; margin:12px 0; }
+.hs-simple-grid--3col{ grid-template-columns:repeat(3, 1fr); }
+.hs-simple-tile, .hs-hazard, .hs-panel, .hs-dir, .hs-banner, .hs-pattern-card, .hs-step-card, .hs-role-group, .hs-comp-card{
+  min-width:0 !important;
+}
 .hs-simple-tile{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:clamp(12px, 2vw, 16px); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:4px; }
 .hs-simple-tile__lbl{ font-size:12px; font-weight:600; color:var(--muted); }
@@ -760,6 +765,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .js-plotly-plot, .plot-container, .plotly, [data-testid="stPlotlyChart"]{
   max-width:100% !important;
   width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
 }
 .js-plotly-plot .plotly .main-svg{
   max-width:100% !important;
@@ -788,7 +795,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 900px){
   .hs-dipole{ grid-template-columns:1fr; }
   .hs-readouts{ grid-template-columns:repeat(2, 1fr) !important; }
-  .hs-simple-grid{ grid-template-columns:repeat(2, 1fr); }
+  .hs-simple-grid, .hs-simple-grid--3col{ grid-template-columns:repeat(2, 1fr); }
   .hs-arch{ grid-template-columns:1fr; }
   .hs-pattern-grid{ grid-template-columns:1fr; }
   .hs-stepper{ grid-template-columns:1fr; }
@@ -799,7 +806,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Mobile & Tablet Portrait (max-width: 768px) */
 @media (max-width: 768px){
   .block-container{
-    padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
+    padding-top:max(0.75rem, calc(var(--safe-top) + 0.5rem)) !important;
+  }
+  .stApp:has([data-testid="stExpandSidebarButton"]) .block-container,
+  .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) .block-container,
+  .stApp:has([data-testid="stSidebar"][data-collapsed="true"]) .block-container,
+  .stApp:has([data-testid="collapsedControl"]) .block-container{
+    padding-top:max(3.65rem, calc(var(--safe-top) + 3.45rem)) !important;
   }
   /* iOS Safari Auto-Zoom Prevention: inputs >= 16px */
   input, select, textarea,
@@ -827,12 +840,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   }
 
   /* mobile sidebar drawer sizing as a scrollable full-height overlay */
-  [data-testid="stSidebar"][aria-expanded="false"]{
+  [data-testid="stSidebar"][aria-expanded="false"],
+  [data-testid="stSidebar"][data-collapsed="true"],
+  [data-testid="stSidebar"][data-collapsed=""]{
     display:none !important;
     transform:translateX(-100%) !important;
     width:0 !important;
   }
-  [data-testid="stSidebar"][aria-expanded="true"]{
+  [data-testid="stSidebar"][aria-expanded="true"],
+  [data-testid="stSidebar"][data-collapsed="false"]{
     display:block !important;
     position:fixed !important;
     top:0 !important;
@@ -849,20 +865,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     z-index:1000001 !important;
     box-shadow:6px 0 28px rgba(18,59,84,.26) !important;
   }
-  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarContent"]{
+  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarContent"],
+  [data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarContent"]{
     height:auto !important;
     min-height:100% !important;
     overflow-y:auto !important;
     -webkit-overflow-scrolling:touch !important;
   }
-  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarHeader"]{
+  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarHeader"],
+  [data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarHeader"]{
     position:sticky !important;
     top:0 !important;
     z-index:5 !important;
   }
   .hs-sidebar-mobile-close{
-    display:flex; justify-content:flex-end; margin-bottom:8px; padding-bottom:8px;
-    border-bottom:1px dashed var(--line);
+    display:none !important;
   }
   .hs-sidebar-close-btn{
     background:#EEF3F5; border:1px solid var(--line); border-radius:8px;
@@ -934,7 +951,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Small Phones (max-width: 580px) */
 @media (max-width: 580px){
   .hs-readouts, .hs-readouts--2col{ grid-template-columns:1fr !important; }
-  .hs-simple-grid{ grid-template-columns:1fr; }
+  .hs-simple-grid, .hs-simple-grid--3col{ grid-template-columns:1fr; }
   .hs-ai-grid{ grid-template-columns:1fr; gap:10px; }
   .hs-ai-stat{ padding:12px 14px; }
   .hs-ai-stat__val{ font-size:19px; }
@@ -956,7 +973,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Ultra-Compact Phones (max-width: 480px) */
 @media (max-width: 480px){
   .block-container{
-    padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
     padding-bottom:max(2rem, calc(var(--safe-bottom) + 1.5rem)) !important;
     padding-inline:max(.65rem, var(--safe-left)) !important;
   }
@@ -987,12 +1003,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* browser-live JS bridge (streamlit_js_eval) — invisible worker, no layout gap.
    Collapse its container to zero height but keep it in the DOM (never display:none,
    which would stop the fetch). Only rendered in live mode; matches nothing in the demo. */
-.stElementContainer:has(> .stIFrame iframe[title*="streamlit_js_eval"]),
-.stElementContainer:has(> [data-testid="stCustomComponentV1"] iframe[title*="streamlit_js_eval"]),
-div[data-testid="stElementContainer"]:has(iframe[title*="streamlit_js_eval"]),
-.stElementContainer:has(.hs-js-hook),
-div[data-testid="stElementContainer"]:has(.hs-js-hook){
-  height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:hidden !important; }
+/* Remove invisible CSS/JS/bridge/hidden-bar wrappers from stVerticalBlock flex gap flow */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:first-child:has(style),
+[data-testid="stMain"] [data-testid="stElementContainer"]:has(iframe[title*="streamlit_js_eval"]),
+[data-testid="stMain"] [data-testid="stElementContainer"]:has(.hs-js-hook){
+  position:absolute !important; top:0 !important; left:0 !important;
+  width:0 !important; height:0 !important; min-height:0 !important;
+  margin:0 !important; padding:0 !important; overflow:hidden !important; pointer-events:none !important;
+}
+@media (min-width: 769px){
+  [data-testid="stMain"] [data-testid="stElementContainer"]:has(.hs-mobile-bar){
+    display:none !important;
+  }
+}
 iframe[title*="streamlit_js_eval"]{ height:0 !important; min-height:0 !important; border:0 !important; }
 .hs-js-hook{ display:none !important; }
 """
@@ -1025,11 +1048,19 @@ _UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
       || doc.querySelector('[data-testid="collapsedControl"]');
   }
 
+  function isSidebarOpen(sb){
+    if (!sb) return false;
+    var ae = sb.getAttribute('aria-expanded');
+    if (ae === 'true' || ae === 'false') return ae === 'true';
+    if (sb.hasAttribute('data-collapsed')) return sb.getAttribute('data-collapsed') === 'false';
+    return sb.getBoundingClientRect().width > 40;
+  }
+
   function ensureOpenedOnLoad(){
     if (doc.__hsUserToggledSidebar) return;
     var sb = doc.querySelector('[data-testid="stSidebar"]');
     if (!sb) return;
-    if (sb.getAttribute('aria-expanded') === 'true') return;
+    if (isSidebarOpen(sb)) return;
     var now = Date.now();
     if (now - hsLastExpandTry < 450) return;
     var eb = getExpandBtn();
@@ -1075,7 +1106,7 @@ _UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
       return;
     }
     if (doc.defaultView && doc.defaultView.innerWidth <= 768) {
-      var sb = doc.querySelector('[data-testid="stSidebar"][aria-expanded="true"]');
+      var sb = doc.querySelector('[data-testid="stSidebar"][aria-expanded="true"], [data-testid="stSidebar"][data-collapsed="false"]');
       if (sb && t.isConnected && !sb.contains(t) && !t.closest('[data-testid="stSidebar"], [data-baseweb="popover"], [role="listbox"], [data-testid="portal"], .hs-mobile-open-sidebar, [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"]')) {
         var sr = sb.getBoundingClientRect();
         var inDrawerBox = (ev.clientX >= sr.left && ev.clientX <= sr.right && ev.clientY >= sr.top && ev.clientY <= sr.bottom);
@@ -2290,7 +2321,7 @@ def render_dam(s, d, place=None):
       f'{badge(H.SEV_LABEL[_dsev], _dsev)}</div>')
 
     m(
-        '<div class="hs-simple-grid" style="grid-template-columns:repeat(3, 1fr);">'
+        '<div class="hs-simple-grid hs-simple-grid--3col">'
         '<div class="hs-simple-tile">'
         '<div class="hs-simple-tile__lbl">Dam fullness now</div>'
         f'<div class="hs-simple-tile__val">{s.reservoir_pct:.1f}%</div>'
