@@ -111,44 +111,86 @@ CSS = """
   --safe:#1F8A5B; --watch:#B98314; --warning:#C15E22; --critical:#C1362F;
   --radius:12px;
   --shadow:0 1px 2px rgba(18,59,84,.04), 0 6px 20px rgba(18,59,84,.06);
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-right:env(safe-area-inset-right, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+  --safe-left:env(safe-area-inset-left, 0px);
 }
 
-/* base ------------------------------------------------------------------- */
+/* base & universal cross-platform reset ---------------------------------- */
 html, body, .stApp{
   max-width:100vw;
   overflow-x:hidden;
   -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  min-height:100vh;
+  min-height:100dvh;
 }
 *, *::before, *::after{ box-sizing:border-box; }
 .stApp{ background:var(--paper); }
+
+/* Typography & font fallback stacks for Apple, Windows, Android, Linux ---- */
 html, body, [class*="css"], .stApp, .stMarkdown, p, span, div, li, td, th{
-  font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
 }
-h1,h2,h3,h4{ font-family:'IBM Plex Sans',system-ui,sans-serif; color:var(--ink); letter-spacing:-.01em; }
-a{ color:var(--teal); text-decoration:none; }
+code, pre, .num{
+  font-family:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+h1,h2,h3,h4{
+  font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color:var(--ink);
+  letter-spacing:-.01em;
+}
+a{ color:var(--teal); text-decoration:none; -webkit-tap-highlight-color:transparent; }
 a:hover{ text-decoration:underline; }
-.stMarkdown img, .hs-panel img{ max-width:100%; height:auto; }
+.stMarkdown img, .hs-panel img, img{ max-width:100%; height:auto; }
 
 /* strip default streamlit chrome, keep it functional -------------------- */
 [data-testid="stHeader"]{
   background:transparent !important;
   box-shadow:none !important;
   height:0 !important;
+  min-height:0 !important;
   overflow:visible !important;
+  pointer-events:none !important;
 }
-[data-testid="stToolbar"], #MainMenu, [data-testid="stDecoration"], footer{ display:none !important; }
+[data-testid="stToolbar"]{
+  background:transparent !important;
+  pointer-events:none !important;
+}
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stToolbarActions"],
+#MainMenu,
+[data-testid="stDecoration"],
+footer{
+  display:none !important;
+}
+
+/* Main block container with responsive safe-area insets & full-width layout */
 .block-container{
-  max-width:1320px;
-  margin-inline:auto;
-  padding-top:1.2rem;
-  padding-bottom:3rem;
-  padding-inline:clamp(1rem, 4vw, 3rem);
+  max-width:100% !important;
+  margin-inline:0 !important;
+  padding-top:max(1.2rem, calc(var(--safe-top) + 1.2rem)) !important;
+  padding-bottom:max(3rem, calc(var(--safe-bottom) + 2rem)) !important;
+  padding-left:max(clamp(0.75rem, 1.8vw, 1.75rem), var(--safe-left)) !important;
+  padding-right:max(clamp(0.75rem, 1.8vw, 1.75rem), var(--safe-right)) !important;
+  width:100% !important;
+}
+/* Give top clearance whenever the floating "Basin / Menu" button is visible */
+.stApp:has([data-testid="stExpandSidebarButton"]) .block-container,
+.stApp:has([data-testid="stSidebar"][aria-expanded="false"]) .block-container,
+.stApp:has([data-testid="collapsedControl"]) .block-container{
+  padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
 }
 
 /* focus visibility (a11y) ------------------------------------------------ */
-a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
-  outline:2px solid var(--teal); outline-offset:2px; border-radius:6px;
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--teal) !important; outline-offset:2px !important; border-radius:6px !important;
 }
 
 /* sidebar : the station rail -------------------------------------------- */
@@ -156,9 +198,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   background:var(--surface) !important;
   border-right:1px solid var(--line) !important;
   z-index:1000000 !important;
+  padding-top:var(--safe-top) !important;
+  padding-bottom:max(1rem, var(--safe-bottom)) !important;
+  padding-left:max(0.5rem, var(--safe-left)) !important;
+  padding-right:max(0.5rem, var(--safe-right)) !important;
 }
 [data-testid="stSidebarHeader"]{
-  padding:8px 14px !important;
+  padding:max(8px, var(--safe-top)) 14px 8px !important;
   min-height:44px !important;
   display:flex !important;
   align-items:center !important;
@@ -170,68 +216,94 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   display:inline-flex !important;
   visibility:visible !important;
   align-items:center !important;
+  justify-content:flex-end !important;
+  width:auto !important;
+  height:auto !important;
+}
+[data-testid="stSidebarCollapseButton"] button{
+  display:inline-flex !important;
+  visibility:visible !important;
+  align-items:center !important;
   justify-content:center !important;
   gap:6px !important;
+  width:auto !important;
+  height:auto !important;
   background:var(--surface) !important;
   border:1px solid var(--line) !important;
   border-radius:8px !important;
-  padding:6px 14px !important;
+  padding:8px 14px !important;
   color:var(--brand) !important;
   font-weight:600 !important;
   font-size:13px !important;
-  min-height:38px !important;
+  min-height:44px !important;
+  min-width:44px !important;
   cursor:pointer !important;
   box-shadow:0 1px 3px rgba(18,59,84,.06) !important;
   transition:all .15s ease !important;
+  touch-action:manipulation !important;
+  -webkit-tap-highlight-color:transparent !important;
 }
-[data-testid="stSidebarCollapseButton"]:hover{
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarCollapseButton"] button:focus-visible{
   background:#EEF3F5 !important;
   border-color:var(--teal) !important;
   color:var(--teal) !important;
 }
-[data-testid="stSidebarCollapseButton"] svg{
+[data-testid="stSidebarCollapseButton"] button span,
+[data-testid="stSidebarCollapseButton"] button svg{
+  color:var(--brand) !important;
   fill:var(--brand) !important;
   stroke:var(--brand) !important;
-  width:16px !important;
-  height:16px !important;
+  line-height:1 !important;
 }
-[data-testid="stSidebarCollapseButton"]::after{
+[data-testid="stSidebarCollapseButton"] button::after{
   content:"Close ✕";
-  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-size:12.5px;
   font-weight:600;
   color:var(--brand) !important;
-  margin-left:4px;
+  margin-left:2px;
+  white-space:nowrap;
+  line-height:1;
 }
 [data-testid="stSidebar"] .block-container{
   padding-top:0.75rem !important;
   padding-inline:1rem !important;
 }
 
-/* Sidebar collapsed trigger - prominent, high-contrast, always reachable */
+/* Sidebar collapsed trigger - works on Streamlit 1.37+ (stExpandSidebarButton) & legacy (collapsedControl) */
+[data-testid="stExpandSidebarButton"],
 [data-testid="collapsedControl"]{
-  display:flex !important;
+  display:inline-flex !important;
   visibility:visible !important;
   opacity:1 !important;
+  pointer-events:auto !important;
   align-items:center !important;
   justify-content:center !important;
+  gap:6px !important;
   position:fixed !important;
-  top:12px !important;
-  left:12px !important;
+  top:max(10px, calc(var(--safe-top) + 10px)) !important;
+  left:max(12px, calc(var(--safe-left) + 12px)) !important;
   z-index:999999 !important;
   background:var(--brand) !important;
   color:#FFFFFF !important;
-  border:1.5px solid rgba(255,255,255,.25) !important;
+  border:1.5px solid rgba(255,255,255,.28) !important;
   border-radius:999px !important;
-  padding:8px 14px 8px 12px !important;
-  min-height:42px !important;
+  padding:8px 16px 8px 14px !important;
+  width:auto !important;
+  height:auto !important;
+  min-height:44px !important;
   min-width:44px !important;
-  box-shadow:0 4px 14px rgba(18,59,84,.32), 0 1px 3px rgba(0,0,0,.12) !important;
+  box-shadow:0 4px 14px rgba(18,59,84,.32), 0 1px 3px rgba(0,0,0,.14) !important;
   cursor:pointer !important;
-  transition:all .2s cubic-bezier(.16,1,.3,1) !important;
+  transition:background .15s ease, transform .15s ease, box-shadow .15s ease !important;
+  touch-action:manipulation !important;
+  -webkit-tap-highlight-color:transparent !important;
 }
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stExpandSidebarButton"]:focus-visible,
 [data-testid="collapsedControl"]:hover,
-[data-testid="collapsedControl"]:focus{
+[data-testid="collapsedControl"]:focus-within{
   background:var(--teal) !important;
   transform:translateY(-1px) !important;
   box-shadow:0 6px 18px rgba(14,124,139,.4) !important;
@@ -242,26 +314,37 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   border:none !important;
   padding:0 !important;
   margin:0 !important;
-  display:flex !important;
+  display:inline-flex !important;
   align-items:center !important;
   gap:6px !important;
   cursor:pointer !important;
+  min-height:44px !important;
 }
+[data-testid="stExpandSidebarButton"] span,
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="collapsedControl"] span,
 [data-testid="collapsedControl"] svg{
+  color:#FFFFFF !important;
   fill:#FFFFFF !important;
   stroke:#FFFFFF !important;
-  width:18px !important;
-  height:18px !important;
+  line-height:1 !important;
 }
+[data-testid="stExpandSidebarButton"]::after,
 [data-testid="collapsedControl"]::after{
   content:"Basin / Menu";
-  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  font-family:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-size:13px;
   font-weight:600;
   color:#FFFFFF !important;
-  margin-left:6px;
   letter-spacing:.01em;
   white-space:nowrap;
+  line-height:1;
+}
+/* Ensure dropdown popovers/listboxes always render above sidebar & header */
+[data-baseweb="popover"],
+[data-testid="portal"] > div{
+  z-index:1000060 !important;
+  max-width:calc(100vw - 16px) !important;
 }
 .hs-brand{ padding:2px 2px 14px; border-bottom:1px solid var(--line); margin-bottom:14px; }
 .hs-brand__mark{ display:flex; align-items:center; gap:10px; }
@@ -306,13 +389,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 
 /* command header --------------------------------------------------------- */
 .hs-cmd{ display:flex; align-items:flex-end; justify-content:space-between;
-  gap:16px; flex-wrap:wrap; margin:2px 0 14px; }
-.hs-cmd__title{ font-size:clamp(20px, 3.4vw, 26px); font-weight:700; color:var(--brand); line-height:1.15; }
-.hs-cmd__sub{ font-size:13.5px; color:var(--muted); margin-top:3px; }
+  gap:clamp(8px, 2vw, 16px); flex-wrap:wrap; margin:2px 0 14px; width:100%; }
+.hs-cmd__title{ font-size:clamp(18px, 3.4vw, 26px); font-weight:700; color:var(--brand); line-height:1.2; word-break:break-word; }
+.hs-cmd__sub{ font-size:clamp(12px, 1.2vw, 13.5px); color:var(--muted); margin-top:3px; word-break:break-word; }
 
 /* badges ----------------------------------------------------------------- */
-.hs-badge{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px;
-  font-weight:600; padding:3px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
+.hs-badge{ display:inline-flex; align-items:center; gap:6px; font-size:12px;
+  font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
 .hs-badge .hs-dot{ width:7px; height:7px; border-radius:50%; }
 .hs-badge--safe{ color:var(--safe); background:#E7F5EE; border-color:#C4E7D4; }
 .hs-badge--safe .hs-dot{ background:var(--safe); }
@@ -325,132 +408,133 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 
 /* generic panel ---------------------------------------------------------- */
 .hs-panel{ background:var(--surface); border:1px solid var(--line);
-  border-radius:var(--radius); padding:18px 18px; }
-.hs-panel--pad{ padding:20px 22px; }
+  border-radius:var(--radius); padding:clamp(14px, 2.5vw, 18px); max-width:100%; }
+.hs-panel--pad{ padding:clamp(16px, 3vw, 22px); }
 
 /* dipole hero ------------------------------------------------------------ */
-.hs-dipole{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.hs-dipole{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px, 2vw, 16px); width:100%; }
 .hs-hazard{ background:var(--surface); border:1px solid var(--line);
-  border-radius:var(--radius); padding:18px 20px; border-left:4px solid var(--line);
-  box-shadow:var(--shadow); }
+  border-radius:var(--radius); padding:clamp(14px, 2.5vw, 20px); border-left:4px solid var(--line);
+  box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; }
 .hs-hazard--flood{ border-left-color:var(--flood); }
 .hs-hazard--drought{ border-left-color:var(--drought); }
-.hs-hazard__top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.hs-hazard__top{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .hs-hazard__eyebrow{ font-size:12px; font-weight:600; color:var(--muted); }
 .hs-hazard__eyebrow b{ font-weight:600; }
 .hs-hazard--flood .hs-hazard__eyebrow b{ color:var(--flood); }
 .hs-hazard--drought .hs-hazard__eyebrow b{ color:var(--drought); }
-.hs-hazard__h{ font-size:clamp(17px, 2.9vw, 21px); font-weight:700; margin:10px 0 6px; }
-.hs-hazard__desc{ font-size:13.5px; color:var(--muted); line-height:1.55; }
-.hs-hazard__mini{ display:flex; gap:22px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.hs-hazard__h{ font-size:clamp(16px, 2.6vw, 21px); font-weight:700; margin:10px 0 6px; word-break:break-word; }
+.hs-hazard__desc{ font-size:clamp(12.5px, 1.4vw, 13.5px); color:var(--muted); line-height:1.55; }
+.hs-hazard__mini{ display:flex; gap:clamp(12px, 3vw, 22px); flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
 .hs-hazard__mini .k{ font-size:12px; color:var(--muted); }
-.hs-hazard__mini .v{ font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:500; margin-top:3px; }
+.hs-hazard__mini .v{ font-family:'IBM Plex Mono',monospace; font-size:clamp(14px, 1.8vw, 16px); font-weight:500; margin-top:3px; }
 
 /* readout grid (metrics) ------------------------------------------------- */
 .hs-readouts{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
-  background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
-.hs-metric{ background:var(--surface); padding:16px 18px; }
-.hs-metric__label{ font-size:12.5px; color:var(--muted); }
-.hs-metric__value{ font-family:'IBM Plex Mono',monospace; font-size:clamp(19px, 3.6vw, 26px); font-weight:600;
-  color:var(--brand); margin-top:6px; line-height:1; }
-.hs-metric__value .u{ font-size:14px; font-weight:500; color:var(--muted); margin-left:4px; }
-.hs-metric__ctx{ font-size:12px; color:var(--muted); margin-top:7px; }
+  background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; width:100%; }
+.hs-readouts--2col{ grid-template-columns:repeat(2, 1fr) !important; }
+.hs-metric{ background:var(--surface); padding:clamp(12px, 2.2vw, 18px); word-break:break-word; }
+.hs-metric__label{ font-size:clamp(11.5px, 1.2vw, 12.5px); color:var(--muted); line-height:1.35; }
+.hs-metric__value{ font-family:'IBM Plex Mono',monospace; font-size:clamp(18px, 3.4vw, 26px); font-weight:600;
+  color:var(--brand); margin-top:6px; line-height:1.1; }
+.hs-metric__value .u{ font-size:clamp(12px, 1.5vw, 14px); font-weight:500; color:var(--muted); margin-left:4px; }
+.hs-metric__ctx{ font-size:clamp(11px, 1.1vw, 12px); color:var(--muted); margin-top:7px; line-height:1.35; }
 
 /* plain-language note ---------------------------------------------------- */
 .hs-note{ background:#EAF3F4; border:1px solid #CFE6E8; border-left:4px solid var(--teal);
-  border-radius:10px; padding:12px 15px; font-size:13.5px; color:#254952; line-height:1.55; }
+  border-radius:10px; padding:clamp(10px, 2vw, 15px); font-size:clamp(12.5px, 1.3vw, 13.5px); color:#254952; line-height:1.55; word-break:break-word; }
 .hs-note b{ color:var(--teal); font-weight:600; }
 
 /* directive panel (hero of each role tab) -------------------------------- */
 .hs-dir{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  overflow:hidden; box-shadow:var(--shadow); }
-.hs-dir__head{ display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:14px 20px; border-bottom:1px solid var(--line); }
+  overflow:hidden; box-shadow:var(--shadow); width:100%; }
+.hs-dir__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:clamp(10px, 2vw, 14px) clamp(14px, 2.5vw, 20px); border-bottom:1px solid var(--line); }
 .hs-dir--critical .hs-dir__head{ background:#FCEEEC; }
 .hs-dir--warning .hs-dir__head{ background:#FCF0E7; }
 .hs-dir--watch .hs-dir__head{ background:#FCF6E4; }
 .hs-dir__kicker{ font-size:12px; font-weight:600; color:var(--muted); }
-.hs-dir__body{ padding:16px 20px 6px; }
-.hs-dir__title{ font-size:clamp(16px, 2.4vw, 19px); font-weight:700; margin:0 0 8px; color:var(--ink); }
-.hs-dir__situation{ font-size:14px; color:#3a4b57; line-height:1.6; margin:0 0 14px; }
+.hs-dir__body{ padding:clamp(12px, 2.2vw, 16px) clamp(14px, 2.5vw, 20px) 6px; }
+.hs-dir__title{ font-size:clamp(15px, 2.3vw, 19px); font-weight:700; margin:0 0 8px; color:var(--ink); line-height:1.25; word-break:break-word; }
+.hs-dir__situation{ font-size:clamp(13px, 1.4vw, 14px); color:#3a4b57; line-height:1.6; margin:0 0 14px; word-break:break-word; }
 .hs-dir__alabel{ font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
-.hs-dir__actions{ margin:0 0 6px; padding-left:20px; }
-.hs-dir__actions li{ font-size:14px; line-height:1.5; margin:6px 0; }
+.hs-dir__actions{ margin:0 0 6px; padding-left:clamp(16px, 2.5vw, 20px); }
+.hs-dir__actions li{ font-size:clamp(13px, 1.4vw, 14px); line-height:1.5; margin:6px 0; word-break:break-word; }
 .hs-dir__foot{ display:flex; align-items:center; justify-content:space-between; gap:12px;
-  flex-wrap:wrap; padding:12px 20px; border-top:1px solid var(--line); margin-top:8px; }
-.hs-dir__meta{ font-size:12.5px; color:var(--muted); }
+  flex-wrap:wrap; padding:clamp(10px, 1.8vw, 12px) clamp(14px, 2.5vw, 20px); border-top:1px solid var(--line); margin-top:8px; }
+.hs-dir__meta{ font-size:12px; color:var(--muted); }
 .hs-cert{ font-size:12px; font-weight:600; color:var(--brand); background:#EAF0F3;
-  border:1px solid #D3E0E8; border-radius:999px; padding:4px 11px; display:inline-flex; align-items:center; gap:6px; }
-.hs-cert::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--teal); }
+  border:1px solid #D3E0E8; border-radius:999px; padding:4px 11px; display:inline-flex; align-items:center; gap:6px; white-space:normal; word-break:break-word; }
+.hs-cert::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--teal); flex:0 0 auto; }
 
 /* section heading -------------------------------------------------------- */
-.hs-h2{ display:flex; align-items:baseline; gap:10px; margin:6px 0 12px; }
-.hs-h2 h2{ font-size:16px; font-weight:600; margin:0; }
+.hs-h2{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:6px 0 12px; }
+.hs-h2 h2{ font-size:clamp(14.5px, 1.8vw, 16px); font-weight:600; margin:0; }
 .hs-h2 .s{ font-size:12.5px; color:var(--muted); }
 
 /* SMS / message card ----------------------------------------------------- */
-.hs-sms{ background:#F7FAFB; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
-.hs-sms__top{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:10px; }
+.hs-sms{ background:#F7FAFB; border:1px solid var(--line); border-radius:var(--radius); padding:clamp(12px, 2.2vw, 16px) clamp(14px, 2.5vw, 18px); }
+.hs-sms__top{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:10px; flex-wrap:wrap; }
 .hs-sms__bubble{ background:var(--surface); border:1px solid var(--line); border-radius:4px 14px 14px 14px;
-  padding:12px 14px; }
-.hs-sms__mr{ font-family:'Noto Sans Devanagari','IBM Plex Sans',sans-serif; font-size:14px;
-  line-height:1.6; color:var(--ink); }
-.hs-sms__en{ font-size:12.5px; color:var(--muted); line-height:1.55; margin-top:9px;
-  padding-top:9px; border-top:1px dashed var(--line); }
+  padding:clamp(10px, 2vw, 14px); }
+.hs-sms__mr{ font-family:'Noto Sans Devanagari', -apple-system, 'IBM Plex Sans', sans-serif; font-size:clamp(13px, 1.5vw, 14px);
+  line-height:1.6; color:var(--ink); word-break:break-word; }
+.hs-sms__en{ font-size:clamp(11.5px, 1.3vw, 12.5px); color:var(--muted); line-height:1.55; margin-top:9px;
+  padding-top:9px; border-top:1px dashed var(--line); word-break:break-word; }
 .hs-sms__sent{ font-size:11.5px; color:var(--muted); margin-top:10px; }
 
 /* tables ----------------------------------------------------------------- */
-.hs-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
-.hs-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.hs-scroll{ overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; border-radius:var(--radius); max-width:100%; }
+.hs-table{ width:100%; border-collapse:collapse; font-size:clamp(12px, 1.2vw, 13.5px); }
 .hs-table th{ text-align:left; font-size:11.5px; font-weight:600; color:var(--muted);
-  padding:9px 12px; border-bottom:1px solid var(--line); background:#F7FAFB; }
-.hs-table td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  padding:clamp(8px, 1.2vw, 10px) clamp(8px, 1.5vw, 12px); border-bottom:1px solid var(--line); background:#F7FAFB; white-space:nowrap; }
+.hs-table td{ padding:clamp(8px, 1.2vw, 10px) clamp(8px, 1.5vw, 12px); border-bottom:1px solid var(--line); vertical-align:top; }
 .hs-table tr:last-child td{ border-bottom:none; }
-.hs-table .num{ font-family:'IBM Plex Mono',monospace; font-weight:500; color:var(--brand); }
+.hs-table .num{ font-family:'IBM Plex Mono',monospace; font-weight:500; color:var(--brand); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .hs-yes{ color:var(--safe); font-weight:600; }
 .hs-no{ color:var(--critical); font-weight:600; }
 
 /* directive feed (overview) --------------------------------------------- */
-.hs-feed{ display:flex; flex-direction:column; }
-.hs-feed__row{ display:flex; align-items:flex-start; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); }
+.hs-feed{ display:flex; flex-direction:column; width:100%; }
+.hs-feed__row{ display:flex; align-items:flex-start; gap:clamp(8px, 2vw, 12px); padding:12px 2px; border-bottom:1px solid var(--line); }
 .hs-feed__row:last-child{ border-bottom:none; }
 .hs-feed__time{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--muted);
   width:52px; flex:0 0 auto; padding-top:2px; }
-.hs-feed__txt{ font-size:13.5px; line-height:1.45; }
+.hs-feed__txt{ font-size:clamp(12.5px, 1.3vw, 13.5px); line-height:1.45; word-break:break-word; }
 .hs-feed__txt b{ font-weight:600; }
 
 /* map plate placeholder -------------------------------------------------- */
-.hs-map{ position:relative; height:320px; border:1px solid var(--line); border-radius:var(--radius);
+.hs-map{ position:relative; height:clamp(260px, 32vw, 320px); border:1px solid var(--line); border-radius:var(--radius);
   background:
     linear-gradient(0deg, rgba(31,95,176,.05), rgba(31,95,176,.05)),
     repeating-linear-gradient(0deg, transparent 0 27px, rgba(18,59,84,.05) 27px 28px),
     repeating-linear-gradient(90deg, transparent 0 27px, rgba(18,59,84,.05) 27px 28px),
     var(--surface);
-  display:grid; place-items:center; overflow:hidden; }
+  display:grid; place-items:center; overflow:hidden; width:100%; }
 .hs-map__tag{ position:absolute; top:12px; left:14px; font-size:11.5px; font-weight:600;
   color:var(--brand); background:rgba(255,255,255,.85); border:1px solid var(--line);
-  padding:4px 9px; border-radius:6px; }
-.hs-map__mid{ text-align:center; color:var(--muted); font-size:13px; }
-.hs-map__legend{ position:absolute; bottom:12px; left:14px; display:flex; gap:14px; flex-wrap:wrap;
-  background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  padding:4px 9px; border-radius:6px; z-index:2; }
+.hs-map__mid{ text-align:center; color:var(--muted); font-size:13px; padding:10px; }
+.hs-map__legend{ position:absolute; bottom:12px; left:14px; display:flex; gap:clamp(8px, 1.5vw, 14px); flex-wrap:wrap;
+  background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:8px; padding:6px 12px; max-width:calc(100% - 28px); z-index:2; }
 
 /* mini architecture cards (model tab) ----------------------------------- */
-.hs-arch{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+.hs-arch{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; width:100%; }
 .hs-arch__card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:16px 18px; border-top:3px solid var(--teal); }
 .hs-arch__tag{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--teal); font-weight:500; }
-.hs-arch__h{ font-size:15px; font-weight:600; margin:6px 0 6px; }
+.hs-arch__h{ font-size:15px; font-weight:600; margin:6px 0 6px; word-break:break-word; }
 .hs-arch__p{ font-size:13px; color:var(--muted); line-height:1.55; }
 
 /* two-layer architecture (model tab) ------------------------------------- */
 .hs-layer{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:16px 18px; border-left:4px solid var(--teal); margin-bottom:14px; }
+  padding:16px 18px; border-left:4px solid var(--teal); margin-bottom:14px; width:100%; }
 .hs-layer--research{ border-left-color:#9AA7B0; }
 .hs-layer__tag{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--teal);
   font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
 .hs-layer--research .hs-layer__tag{ color:var(--muted); }
-.hs-layer__h{ font-size:16px; font-weight:700; margin:6px 0 6px; }
-.hs-layer__p{ font-size:13px; color:var(--muted); line-height:1.6; }
+.hs-layer__h{ font-size:16px; font-weight:700; margin:6px 0 6px; word-break:break-word; }
+.hs-layer__p{ font-size:13px; color:var(--muted); line-height:1.6; word-break:break-word; }
 .hs-flow{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px;
   font-family:'IBM Plex Mono',monospace; font-size:11.5px; }
 .hs-flow__step{ background:#EEF3F5; border:1px solid var(--line); border-radius:6px;
@@ -460,90 +544,90 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 
 /* drift bars (model tab) ------------------------------------------------- */
 .hs-bar{ margin:10px 0; }
-.hs-bar__lab{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; }
+.hs-bar__lab{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; flex-wrap:wrap; gap:4px; }
 .hs-bar__lab .v{ font-family:'IBM Plex Mono',monospace; font-weight:600; }
 .hs-bar__track{ height:12px; background:#EEF2F5; border-radius:999px; overflow:hidden; }
 .hs-bar__fill{ height:100%; border-radius:999px; }
 
 /* AI Analyst modern console enhancements -------------------------------- */
-.hs-ai-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px; }
+.hs-ai-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px; width:100%; }
 .hs-ai-stat{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:14px 16px; box-shadow:var(--shadow); }
+  padding:clamp(12px, 2vw, 16px); box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; }
 .hs-ai-stat__top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
 .hs-ai-stat__icon{ font-size:18px; }
-.hs-ai-stat__val{ font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:700; color:var(--brand); line-height:1.2; }
+.hs-ai-stat__val{ font-family:'IBM Plex Mono',monospace; font-size:clamp(18px, 2.5vw, 22px); font-weight:700; color:var(--brand); line-height:1.2; }
 .hs-ai-stat__val .u{ font-size:13px; font-weight:500; color:var(--muted); margin-left:3px; }
 .hs-ai-stat__lbl{ font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.35; }
 
 .hs-copilot-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:18px 20px; box-shadow:var(--shadow); margin-bottom:14px; }
+  padding:clamp(14px, 2.5vw, 20px); box-shadow:var(--shadow); margin-bottom:14px; width:100%; }
 .hs-copilot-head{ display:flex; align-items:center; justify-content:space-between; gap:12px;
   flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px; }
 .hs-copilot-brand{ display:flex; align-items:center; gap:10px; }
 .hs-copilot-avatar{ width:34px; height:34px; border-radius:9px; background:var(--brand);
-  color:#fff; display:grid; place-items:center; font-size:17px; }
+  color:#fff; display:grid; place-items:center; font-size:17px; flex:0 0 auto; }
 .hs-copilot-title{ font-size:16px; font-weight:700; color:var(--brand); line-height:1.2; }
 .hs-copilot-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
 
-.hs-pattern-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin:12px 0; }
+.hs-pattern-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin:12px 0; width:100%; }
 .hs-pattern-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:14px 16px; border-left:4px solid var(--line); box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; }
 .hs-pattern-card--critical{ border-left-color:var(--critical); }
 .hs-pattern-card--warning{ border-left-color:var(--warning); }
 .hs-pattern-card--watch{ border-left-color:var(--watch); }
 .hs-pattern-card--safe{ border-left-color:var(--safe); }
-.hs-pattern-card__top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
-.hs-pattern-card__h{ font-size:14px; font-weight:700; color:var(--ink); margin-bottom:6px; display:flex; align-items:center; gap:6px; }
-.hs-pattern-card__detail{ font-size:12.5px; color:#3a4b57; line-height:1.5; margin-bottom:10px; }
+.hs-pattern-card__top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.hs-pattern-card__h{ font-size:14px; font-weight:700; color:var(--ink); margin-bottom:6px; display:flex; align-items:center; gap:6px; word-break:break-word; }
+.hs-pattern-card__detail{ font-size:12.5px; color:#3a4b57; line-height:1.5; margin-bottom:10px; word-break:break-word; }
 .hs-pattern-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px;
-  padding-top:8px; border-top:1px solid var(--line); color:var(--muted); }
+  padding-top:8px; border-top:1px solid var(--line); color:var(--muted); flex-wrap:wrap; }
 
-.hs-stepper{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:12px 0 16px; }
+.hs-stepper{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:12px 0 16px; width:100%; }
 .hs-step-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:16px; box-shadow:var(--shadow); }
+  padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; }
 .hs-step-num{ width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff;
-  font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; display:grid; place-items:center; margin-bottom:10px; }
-.hs-step-name{ font-size:14px; font-weight:700; color:var(--ink); line-height:1.2; }
+  font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; display:grid; place-items:center; margin-bottom:10px; flex:0 0 auto; }
+.hs-step-name{ font-size:14px; font-weight:700; color:var(--ink); line-height:1.2; word-break:break-word; }
 .hs-step-zone{ font-size:11.5px; color:var(--muted); margin-top:2px; }
-.hs-step-metrics{ display:flex; align-items:baseline; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+.hs-step-metrics{ display:flex; align-items:baseline; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); flex-wrap:wrap; gap:6px; }
 .hs-step-hh{ font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; color:var(--brand); }
 
-.hs-crit-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin:10px 0 14px; }
+.hs-crit-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin:10px 0 14px; width:100%; }
 .hs-crit-item{ background:#F7FAFB; border:1px solid var(--line); border-radius:8px; padding:10px 12px;
-  display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.45; color:var(--ink); }
+  display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.45; color:var(--ink); word-break:break-word; }
 .hs-crit-icon{ color:var(--safe); font-weight:700; font-size:14px; flex:0 0 auto; margin-top:1px; }
 
 .hs-pipeline{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:12px 0 16px; padding:12px 14px;
-  background:#F7FAFB; border:1px solid var(--line); border-radius:var(--radius); }
+  background:#F7FAFB; border:1px solid var(--line); border-radius:var(--radius); width:100%; }
 .hs-pipeline-step{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
-  padding:5px 11px; border-radius:6px; background:#fff; border:1px solid var(--line); color:var(--brand); }
+  padding:5px 11px; border-radius:6px; background:#fff; border:1px solid var(--line); color:var(--brand); white-space:nowrap; }
 .hs-pipeline-arrow{ color:var(--muted); font-size:11px; }
 
-.hs-role-deck{ display:flex; flex-direction:column; gap:12px; margin:12px 0; }
+.hs-role-deck{ display:flex; flex-direction:column; gap:12px; margin:12px 0; width:100%; }
 .hs-role-group{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:14px 16px; box-shadow:var(--shadow); }
-.hs-role-group__head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--line); }
-.hs-role-group__title{ font-size:13.5px; font-weight:700; color:var(--brand); display:flex; align-items:center; gap:6px; }
-.hs-role-item{ display:grid; grid-template-columns:1fr auto; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  padding:14px 16px; box-shadow:var(--shadow); width:100%; }
+.hs-role-group__head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.hs-role-group__title{ font-size:13.5px; font-weight:700; color:var(--brand); display:flex; align-items:center; gap:6px; word-break:break-word; }
+.hs-role-item{ display:grid; grid-template-columns:1fr auto; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; align-items:center; }
 .hs-role-item:last-child{ border-bottom:none; }
-.hs-role-item__act{ color:var(--ink); font-weight:500; }
+.hs-role-item__act{ color:var(--ink); font-weight:500; word-break:break-word; }
 .hs-role-item__meta{ font-size:11.5px; color:var(--muted); margin-top:3px; }
 .hs-role-item__tag{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600;
-  padding:2px 8px; border-radius:4px; background:#EAF0F3; color:var(--brand); border:1px solid #D3E0E8; white-space:nowrap; }
+  padding:3px 8px; border-radius:4px; background:#EAF0F3; color:var(--brand); border:1px solid #D3E0E8; white-space:nowrap; }
 
-.hs-comp-deck{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; }
+.hs-comp-deck{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0; width:100%; }
 .hs-comp-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:18px 20px; box-shadow:var(--shadow); position:relative; }
+  padding:clamp(14px, 2.5vw, 20px); box-shadow:var(--shadow); position:relative; }
 .hs-comp-card--hero{ border-top:4px solid var(--teal); background:linear-gradient(180deg, #FAFCFD 0%, #FFFFFF 100%); }
 .hs-comp-card--alt{ border-top:4px solid var(--muted); }
 .hs-comp-card__tag{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
 .hs-comp-card--hero .hs-comp-card__tag{ color:var(--teal); }
 .hs-comp-card--alt .hs-comp-card__tag{ color:var(--muted); }
-.hs-comp-card__title{ font-size:17px; font-weight:700; color:var(--brand); margin-bottom:12px; }
-.hs-comp-card__num{ font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:700; margin-bottom:14px; }
+.hs-comp-card__title{ font-size:clamp(15px, 2vw, 17px); font-weight:700; color:var(--brand); margin-bottom:12px; word-break:break-word; }
+.hs-comp-card__num{ font-family:'IBM Plex Mono',monospace; font-size:clamp(20px, 3vw, 24px); font-weight:700; margin-bottom:14px; }
 .hs-comp-card--hero .hs-comp-card__num{ color:var(--teal); }
 .hs-comp-card--alt .hs-comp-card__num{ color:var(--muted); }
-.hs-comp-row{ display:flex; justify-content:space-between; gap:12px; font-size:12.5px; padding:7px 0; border-bottom:1px solid var(--line); }
+.hs-comp-row{ display:flex; justify-content:space-between; gap:12px; font-size:12.5px; padding:7px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
 .hs-comp-row:last-child{ border-bottom:none; }
 .hs-comp-row .k{ color:var(--muted); }
 .hs-comp-row .v{ font-weight:600; color:var(--ink); text-align:right; }
@@ -559,22 +643,28 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   flex-wrap:nowrap !important;
   max-width:100% !important;
   padding-bottom:3px !important;
+  padding-inline:2px !important;
+  scroll-behavior:smooth !important;
+  scroll-padding-inline:8px !important;
 }
 .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar,
 .stTabs [role="tablist"]::-webkit-scrollbar{
   display:none !important;
 }
 .stTabs [data-baseweb="tab"], [data-testid="stTab"]{
-  height:42px;
-  padding:0 14px;
+  height:44px !important;
+  min-height:44px !important;
+  padding:0 clamp(10px, 1.8vw, 16px) !important;
   background:transparent;
-  font-size:13.5px;
+  font-size:clamp(12.5px, 1.2vw, 13.5px) !important;
   font-weight:600;
   color:var(--muted);
   border-radius:8px 8px 0 0;
   white-space:nowrap !important;
   flex-shrink:0 !important;
   transition:all .15s ease;
+  touch-action:manipulation !important;
+  -webkit-tap-highlight-color:transparent !important;
 }
 .stTabs [data-baseweb="tab"]:hover, [data-testid="stTab"]:hover{
   color:var(--brand);
@@ -592,12 +682,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 }
 
 /* small caption ---------------------------------------------------------- */
-.hs-cap{ font-size:12px; color:var(--muted); }
+.hs-cap{ font-size:12px; color:var(--muted); line-height:1.45; word-break:break-word; }
 
 /* footer ----------------------------------------------------------------- */
 .hs-foot{ margin-top:26px; padding-top:16px; border-top:1px solid var(--line);
   display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
-  font-size:12px; color:var(--muted); }
+  font-size:12px; color:var(--muted); line-height:1.5; width:100%; }
 
 /* mobile in-page bar ---------------------------------------------------- */
 .hs-mobile-bar{ display:none; }
@@ -610,43 +700,152 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   border-radius:var(--radius) !important;
   box-shadow:var(--shadow) !important;
   margin-bottom:12px !important;
+  width:100% !important;
 }
 [data-testid="stExpander"] summary{
   font-size:13.5px !important;
   font-weight:600 !important;
   color:var(--brand) !important;
   padding:10px 14px !important;
+  min-height:44px !important;
+  display:flex !important;
+  align-items:center !important;
+  touch-action:manipulation !important;
 }
 
-/* responsive ------------------------------------------------------------- */
+/* Form controls, slider bounds & touch targets (WCAG 2.5.5 / Apple HIG) -- */
+[data-testid="stSlider"]{
+  position:relative !important;
+  overflow:hidden !important;
+  max-width:100% !important;
+  width:100% !important;
+}
+[data-testid="stSlider"] input[type="range"]{
+  max-width:100% !important;
+}
+.stButton > button{
+  min-height:44px !important;
+  min-width:44px !important;
+  border-radius:8px !important;
+  font-size:clamp(12.5px, 1.2vw, 13.5px) !important;
+  font-weight:600 !important;
+  touch-action:manipulation !important;
+  transition:all .15s ease !important;
+}
+
+/* Charts & Pydeck map responsiveness ------------------------------------ */
+.js-plotly-plot, .plot-container, .plotly, [data-testid="stPlotlyChart"]{
+  max-width:100% !important;
+  width:100% !important;
+}
+.js-plotly-plot .plotly .main-svg{
+  max-width:100% !important;
+}
+.stDeckGlJsonChart, [data-testid="stDeckGlJsonChart"]{
+  max-width:100% !important;
+  width:100% !important;
+}
+.stDeckGlJsonChart canvas, [data-testid="stDeckGlJsonChart"] canvas{
+  touch-action:pan-y pinch-zoom !important;
+  max-width:100% !important;
+}
+
+/* RESPONSIVE BREAKPOINTS ------------------------------------------------- */
+
+/* Tablet & Intermediate (max-width: 992px) */
 @media (max-width: 992px){
   .block-container{
-    padding-top:4.2rem !important;
-    padding-bottom:2.5rem !important;
+    padding-bottom:max(2.5rem, calc(var(--safe-bottom) + 2rem)) !important;
     padding-inline:clamp(.75rem, 3vw, 1.5rem) !important;
   }
+  .hs-ai-grid{ grid-template-columns:repeat(2, 1fr); }
 }
+
+/* Medium Tablet / Small Tablet Landscape (max-width: 900px) */
 @media (max-width: 900px){
   .hs-dipole{ grid-template-columns:1fr; }
-  .hs-readouts{ grid-template-columns:1fr 1fr; }
+  .hs-readouts{ grid-template-columns:repeat(2, 1fr) !important; }
   .hs-arch{ grid-template-columns:1fr; }
-  .hs-ai-grid{ grid-template-columns:1fr 1fr; }
   .hs-pattern-grid{ grid-template-columns:1fr; }
   .hs-stepper{ grid-template-columns:1fr; }
   .hs-crit-grid{ grid-template-columns:1fr; }
   .hs-comp-deck{ grid-template-columns:1fr; }
 }
+
+/* Mobile & Tablet Portrait (max-width: 768px) */
 @media (max-width: 768px){
-  /* mobile sidebar sizing */
-  [data-testid="stSidebar"]{ width:88vw !important; max-width:380px !important; }
+  .block-container{
+    padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
+  }
+  /* iOS Safari Auto-Zoom Prevention: inputs >= 16px */
+  input, select, textarea,
+  .stTextInput input, .stSelectbox input,
+  [data-testid="stSelectbox"] input,
+  [data-baseweb="input"] input{
+    font-size:16px !important;
+    min-height:44px !important;
+  }
+  .stSelectbox [data-baseweb="select"] > div,
+  [data-testid="stSelectbox"] [role="group"]{
+    min-height:44px !important;
+  }
+  .stSelectbox [data-baseweb="select"] button,
+  [data-testid="stSelectbox"] button{
+    min-width:44px !important;
+    min-height:44px !important;
+  }
+  [data-testid="stRadio"] [role="radiogroup"] label,
+  [data-testid="stCheckbox"] label:not([data-testid="stWidgetLabel"]){
+    min-height:44px !important;
+    display:flex !important;
+    align-items:center !important;
+    touch-action:manipulation !important;
+  }
+
+  /* mobile sidebar drawer sizing as a scrollable full-height overlay */
+  [data-testid="stSidebar"][aria-expanded="false"]{
+    display:none !important;
+    transform:translateX(-100%) !important;
+    width:0 !important;
+  }
+  [data-testid="stSidebar"][aria-expanded="true"]{
+    display:block !important;
+    position:fixed !important;
+    top:0 !important;
+    left:0 !important;
+    bottom:0 !important;
+    width:min(88vw, 360px) !important;
+    max-width:380px !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    -webkit-overflow-scrolling:touch !important;
+    z-index:1000001 !important;
+    box-shadow:6px 0 28px rgba(18,59,84,.26) !important;
+  }
+  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarContent"]{
+    height:auto !important;
+    min-height:100% !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+  }
+  [data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarHeader"]{
+    position:sticky !important;
+    top:0 !important;
+    z-index:5 !important;
+  }
   .hs-sidebar-mobile-close{
     display:flex; justify-content:flex-end; margin-bottom:8px; padding-bottom:8px;
     border-bottom:1px dashed var(--line);
   }
   .hs-sidebar-close-btn{
-    background:#EEF3F5; border:1px solid var(--line); border-radius:6px;
-    padding:6px 12px; font-size:12px; font-weight:600; color:var(--brand);
-    cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+    background:#EEF3F5; border:1px solid var(--line); border-radius:8px;
+    padding:8px 16px; font-size:13px; font-weight:600; color:var(--brand);
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+    min-height:44px !important; min-width:44px !important;
+    touch-action:manipulation !important; -webkit-tap-highlight-color:transparent;
   }
   .hs-sidebar-close-btn:hover{ background:var(--brand); color:#fff; }
 
@@ -656,27 +855,34 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   [data-testid="stHorizontalBlock"] > [data-testid="column"]{
     flex:1 1 100% !important; width:100% !important; min-width:100% !important; margin-bottom:8px !important; }
 
-  /* mobile in-page status bar */
+  /* mobile station header bar */
   .hs-mobile-bar{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:10px 14px; margin-bottom:12px; box-shadow:var(--shadow);
+    padding:8px 12px; margin-bottom:12px; box-shadow:var(--shadow); min-height:48px; width:100%;
   }
   .hs-mobile-bar__info{
-    display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;
-    color:var(--brand); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    display:flex; align-items:center; gap:7px; font-size:13px; font-weight:600;
+    color:var(--brand); flex:1 1 180px; min-width:0;
   }
   .hs-mobile-bar__dot{ width:8px; height:8px; border-radius:50%; background:var(--safe); flex:0 0 auto; }
-  .hs-mobile-bar__title{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+  .hs-mobile-bar__title{
+    font-weight:700; color:var(--brand); font-size:13.5px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;
+  }
   .hs-mobile-bar__mode{
     font-size:11px; font-weight:600; color:var(--teal); background:#EAF3F5;
-    padding:2px 7px; border-radius:4px; flex:0 0 auto;
+    padding:3px 7px; border-radius:4px; flex:0 0 auto; white-space:nowrap;
+  }
+  .hs-mobile-bar__actions{
+    display:flex; align-items:center; gap:6px; flex:0 0 auto; flex-wrap:wrap;
   }
   .hs-mobile-bar__btn{
     background:#EEF3F5; border:1px solid var(--line); border-radius:8px;
-    padding:6px 12px; font-size:12.5px; font-weight:600; color:var(--brand);
-    cursor:pointer; flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
-    transition:all .15s ease;
+    padding:8px 12px; font-size:12.5px; font-weight:600; color:var(--brand);
+    cursor:pointer; flex:0 0 auto; display:inline-flex; align-items:center; gap:5px;
+    min-height:44px !important; min-width:44px !important; white-space:nowrap;
+    transition:all .15s ease; touch-action:manipulation !important;
   }
   .hs-mobile-bar__btn:hover, .hs-mobile-bar__btn:active{
     background:var(--brand); color:#ffffff; border-color:var(--brand);
@@ -684,7 +890,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 
   /* command header */
   .hs-cmd{ flex-direction:column; align-items:flex-start; gap:8px; margin-bottom:10px; }
-  .hs-cmd__title{ font-size:20px; line-height:1.25; }
+  .hs-cmd__title{ font-size:clamp(18px, 4.5vw, 21px); line-height:1.25; }
   .hs-cmd__sub{ font-size:12.5px; }
 
   /* tables: smooth scrolling on touch devices without layout breaks */
@@ -700,8 +906,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   .hs-copilot-card{ padding:14px 14px; }
   .hs-copilot-head{ flex-direction:column; align-items:flex-start; gap:8px; }
 }
-@media (max-width: 560px){
-  .hs-readouts{ grid-template-columns:1fr; }
+
+/* Small Phones (max-width: 580px) */
+@media (max-width: 580px){
+  .hs-readouts, .hs-readouts--2col{ grid-template-columns:1fr !important; }
   .hs-ai-grid{ grid-template-columns:1fr; gap:10px; }
   .hs-ai-stat{ padding:12px 14px; }
   .hs-ai-stat__val{ font-size:19px; }
@@ -714,18 +922,41 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
   .hs-sms{ padding:12px 14px; }
   .hs-sms__mr{ font-size:13.5px; }
   .hs-sms__en{ font-size:12px; }
-  .hs-table th, .hs-table td{ padding:8px 10px; font-size:12.5px; }
+  .hs-table th, .hs-table td{ padding:8px 10px; font-size:12px; }
   .hs-feed__row{ flex-direction:column; gap:4px; padding:10px 0; }
   .hs-feed__time{ width:auto; font-size:11.5px; }
   .stButton > button{ min-height:44px !important; font-size:13.5px !important; }
 }
+
+/* Ultra-Compact Phones (max-width: 480px) */
 @media (max-width: 480px){
-  .block-container{ padding-top:4.2rem !important; padding-bottom:2rem !important; padding-inline:.65rem !important; }
-  .hs-cmd__title{ font-size:19px; }
+  .block-container{
+    padding-top:max(4.4rem, calc(var(--safe-top) + 4rem)) !important;
+    padding-bottom:max(2rem, calc(var(--safe-bottom) + 1.5rem)) !important;
+    padding-inline:max(.65rem, var(--safe-left)) !important;
+  }
+  .hs-cmd__title{ font-size:18.5px; }
   .hs-foot{ flex-direction:column; align-items:flex-start; gap:8px; font-size:11px; }
 }
+
+/* Large monitors & Ultrawide (min-width: 1600px) */
+@media (min-width: 1600px){
+  .block-container{
+    max-width:100% !important;
+    padding-left:max(1.75rem, var(--safe-left)) !important;
+    padding-right:max(1.75rem, var(--safe-right)) !important;
+  }
+}
+
+/* High Contrast & Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce){
-  .hs-live__dot{ animation:none; }
+  *, *::before, *::after{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+    scroll-behavior:auto !important;
+  }
+  .hs-live__dot{ animation:none !important; }
 }
 
 /* browser-live JS bridge (streamlit_js_eval) — invisible worker, no layout gap.
@@ -733,12 +964,69 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
    which would stop the fetch). Only rendered in live mode; matches nothing in the demo. */
 .stElementContainer:has(> .stIFrame iframe[title*="streamlit_js_eval"]),
 .stElementContainer:has(> [data-testid="stCustomComponentV1"] iframe[title*="streamlit_js_eval"]),
-div[data-testid="stElementContainer"]:has(iframe[title*="streamlit_js_eval"]){
-  height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; }
+div[data-testid="stElementContainer"]:has(iframe[title*="streamlit_js_eval"]),
+.stElementContainer:has(.hs-js-hook),
+div[data-testid="stElementContainer"]:has(.hs-js-hook){
+  height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:hidden !important; }
 iframe[title*="streamlit_js_eval"]{ height:0 !important; min-height:0 !important; border:0 !important; }
+.hs-js-hook{ display:none !important; }
 """
 
 st.markdown("<style>" + CSS + "</style>", unsafe_allow_html=True)
+
+_UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
+<script>
+(function(){
+  var doc;
+  try { doc = (window.parent && window.parent.document) || document; } catch (e) { doc = document; }
+  if (!doc || doc.__hsUiBound) return;
+  doc.__hsUiBound = true;
+  function asyncClick(el){
+    if (!el) return;
+    setTimeout(function(){ try { el.click(); } catch(e){} }, 0);
+  }
+  function getCollapseBtn(){
+    return doc.querySelector('[data-testid="stSidebarCollapseButton"] button')
+      || doc.querySelector('[data-testid="stSidebarCollapseButton"]');
+  }
+  function getExpandBtn(){
+    return doc.querySelector('[data-testid="stExpandSidebarButton"]')
+      || doc.querySelector('[data-testid="collapsedControl"] button')
+      || doc.querySelector('[data-testid="collapsedControl"]');
+  }
+  doc.addEventListener('click', function(ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null;
+    if (!t) return;
+    if (t.closest('.hs-sidebar-close-btn')) {
+      ev.preventDefault();
+      asyncClick(getCollapseBtn());
+      return;
+    }
+    if (t.closest('.hs-mobile-open-sidebar')) {
+      ev.preventDefault();
+      var eb = getExpandBtn();
+      if (eb) { asyncClick(eb); return; }
+      asyncClick(getCollapseBtn());
+      return;
+    }
+    if (doc.defaultView && doc.defaultView.innerWidth <= 768) {
+      var sb = doc.querySelector('[data-testid="stSidebar"][aria-expanded="true"]');
+      if (sb && t.isConnected && !sb.contains(t) && !t.closest('[data-testid="stSidebar"], [data-baseweb="popover"], [role="listbox"], [data-testid="portal"], .hs-mobile-open-sidebar, [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"]')) {
+        var sr = sb.getBoundingClientRect();
+        var inDrawerBox = (ev.clientX >= sr.left && ev.clientX <= sr.right && ev.clientY >= sr.top && ev.clientY <= sr.bottom);
+        if (!inDrawerBox) {
+          asyncClick(getCollapseBtn());
+        }
+      }
+    }
+  }, true);
+})();
+</script>"""
+try:
+    st.html(_UI_DELEGATE_HTML, unsafe_allow_javascript=True)
+except TypeError:
+    import streamlit.components.v1 as _st_components
+    _st_components.html(_UI_DELEGATE_HTML, height=0)
 
 
 # ----------------------------------------------------------------------------
@@ -1062,6 +1350,7 @@ ss.setdefault("region_name", live_data.UPPER_BHIMA.name)
 ss.setdefault("region_lat", live_data.UPPER_BHIMA.lat)
 ss.setdefault("region_lon", live_data.UPPER_BHIMA.lon)
 ss.setdefault("region_tz", live_data.UPPER_BHIMA.tz)
+ss.setdefault("preset_choice", live_data.UPPER_BHIMA.name)
 ss.setdefault("place_query", "")        # free-text search box contents
 
 LIVE_REFRESH_SECS = 60                  # how often the live panel refreshes
@@ -1257,16 +1546,43 @@ def _on_refresh_live():
     ss["_live_misses"] = 0
 
 
+def _safe_rerun():
+    """Rerun the whole app (not just this fragment) across Streamlit versions."""
+    try:
+        st.rerun(scope="app")
+    except TypeError:            # Streamlit < 1.37 has no scope argument
+        st.rerun()
+
+
 def _set_region(basin):
     """Point the live view at a new region and force a fresh fetch."""
     ss.region_name = basin.name
     ss.region_lat = basin.lat
     ss.region_lon = basin.lon
     ss.region_tz = basin.tz
+    ss["preset_choice"] = basin.name
     live_data.clear_live_cache(basin)
     ss["_live_nonce"] = ss.get("_live_nonce", 0) + 1   # re-fetch the browser feed too
     ss["_live_tries"] = 0             # a new region gets its own first-read grace
     ss["_live_misses"] = 0
+
+
+def _queue_region(basin):
+    """Schedule a region switch for the top of the next rerun (before widgets)."""
+    ss["_pending_basin"] = (basin.name, basin.lat, basin.lon, basin.tz)
+
+
+def _apply_pending_transitions():
+    """Apply queued region/mode switches before any widgets are instantiated."""
+    pending_b = ss.pop("_pending_basin", None)
+    if pending_b is not None:
+        _set_region(live_data.Basin(*pending_b))
+    pending_mode = ss.pop("_pending_mode", None)
+    if pending_mode in ("demo", "live"):
+        ss.mode = pending_mode
+        if pending_mode == "demo":
+            ss.tick = 0
+            ss.last_tick_time = time.monotonic()
 
 
 def _on_preset_change():
@@ -1275,6 +1591,7 @@ def _on_preset_change():
     for b in live_data.PRESETS:
         if b.name == label:
             _set_region(b)
+            ss.pop("place_matches", None)
             break
 
 
@@ -1371,13 +1688,12 @@ DROUGHT_HEAD = {
 # ============================================================================
 # SIDEBAR — station identity, live state, data sources, legend
 # ============================================================================
+_apply_pending_transitions()
+
 with st.sidebar:
     m(
         '<div class="hs-sidebar-mobile-close">'
-        '<button type="button" class="hs-sidebar-close-btn" '
-        'onclick="const b=window.parent.document.querySelector(\'[data-testid=&quot;stSidebarCollapseButton&quot;]\');if(b)b.click();">'
-        '✕ Close'
-        '</button>'
+        '<button type="button" class="hs-sidebar-close-btn">✕ Close</button>'
         '</div>'
     )
     _brand_html = (
@@ -1393,11 +1709,15 @@ with st.sidebar:
         '</div>'
     )
 
-    # ---- MODE + DAM LEVEL live in the main panel (see the "Controls" box at
-    # the top of the page) so they are reachable on a phone, where Streamlit
-    # hides the sidebar behind the menu button. The sidebar keeps the rest.
-    m('<div class="hs-cap" style="margin:2px 0 8px;">Mode (Live / Demo) and the '
-      'dam level are in <b>Controls</b> at the top of the main page.</div>')
+    # ---- MODE SWITCH (always visible in sidebar on both laptop & mobile) ---
+    m('<div class="hs-rail-h">Mode</div>')
+    st.radio(
+        "Mode", ["demo", "live"], key="mode",
+        format_func=lambda k: "🎬  Demo mode" if k == "demo" else "🛰️  Live data",
+        on_change=_on_mode_change,
+        horizontal=True,
+        label_visibility="collapsed",
+    )
 
     if ss.mode == "demo":
         # ---- scenario + playback controls (drive the demo engine) --------
@@ -1430,7 +1750,7 @@ with st.sidebar:
     else:
         # ---- LIVE controls — real observations for the basin -------------
         # Region picker: pick a ready-made basin, or search any place on Earth.
-        m('<div class="hs-rail-h">Region</div>')
+        m('<div class="hs-rail-h">Location / Basin</div>')
         _preset_labels = [b.name for b in live_data.PRESETS]
         _cur = ss.region_name
         # If the current region came from a search (not a preset), show it as a
@@ -1439,8 +1759,9 @@ with st.sidebar:
             _options = [_cur] + _preset_labels
         else:
             _options = _preset_labels
+        if "preset_choice" not in ss or ss["preset_choice"] not in _options:
+            ss["preset_choice"] = _cur if _cur in _options else _options[0]
         st.selectbox("Preset basin", _options,
-                     index=_options.index(_cur) if _cur in _options else 0,
                      key="preset_choice", on_change=_on_preset_change,
                      label_visibility="collapsed")
 
@@ -1454,8 +1775,8 @@ with st.sidebar:
             _matches = live_data.search_places(_q)
             ss.place_matches = [(b.name, b.lat, b.lon, b.tz) for b in _matches]
             if _matches:
-                _set_region(_matches[0])   # jump to the best match immediately
-                st.rerun()
+                _queue_region(_matches[0])   # jump to the best match on next rerun before widgets
+                _safe_rerun()
             else:
                 ss.place_matches = []
         _matches = ss.get("place_matches") or []
@@ -1463,12 +1784,24 @@ with st.sidebar:
             m('<div class="hs-cap" style="margin:2px 0 4px;">Other matches</div>')
             for _nm, _la, _lo, _tz in _matches[1:5]:
                 if st.button(_nm, key=f"place_{_nm}_{_la:.3f}", width="stretch"):
-                    _set_region(live_data.Basin(_nm, _la, _lo, _tz))
-                    st.rerun()
+                    _queue_region(live_data.Basin(_nm, _la, _lo, _tz))
+                    _safe_rerun()
         elif ss.get("place_query") and not _matches:
             m('<div class="hs-cap" style="color:var(--warning);margin:2px 0 6px;">'
               'No places matched that search.</div>')
 
+    # ---- INTERACTIVE DAM CONTROL (rendered in BOTH modes inside the sidebar so
+    # its value survives Live <-> Demo switches without resetting to 0%) ----
+    m('<div class="hs-rail-h" style="margin-top:14px;">Interactive Dam Control</div>')
+    m('<div class="hs-cap" style="margin:-4px 0 6px;">Manual operator input '
+      '· IoT telemetry pending CWC SCADA integration. The '
+      'forecast and pre-release are computed live from this setting — 78% is the '
+      'seasonal normal.</div>')
+    st.slider("Manual operator input — reservoir level (%)", 0, 100, key="res_pct")
+    st.button("Set to Seasonal Normal (78%)", key="res_pct_normal_btn",
+              on_click=_set_seasonal_normal, width="stretch")
+
+    if ss.mode == "live":
         obs = _get_live_current()
         _b = current_basin()
         m('<div class="hs-rail-h">Live feed</div>')
@@ -1480,19 +1813,12 @@ with st.sidebar:
         if obs.ok and not obs.stale:
             m('<span class="hs-live"><span class="hs-live__dot"></span>Live data · connected</span>')
         elif obs.ok and obs.stale:
-            # Fresh fetch failed (usually a shared-IP rate limit) but we still
-            # hold a recent real reading — the forecast runs on that, not fallback.
             m('<span class="hs-badge hs-badge--warning"><span class="hs-dot"></span>'
               'Live data · cached reading</span>')
             m('<div class="hs-cap" style="margin:4px 0 2px;">Showing the last real '
               'reading — a fresh fetch was rate-limited. The forecast is still running '
               'on live values; it refreshes automatically when the feed frees up.</div>')
         else:
-            # Never the word "fallback": in this state the console withholds
-            # every number, so claiming the physics "runs on fallback values"
-            # was both alarming and untrue. A cold first paint is a loading
-            # state (see _live_connecting); only a miss that outlives it is a
-            # failure.
             if _live_connecting():
                 m('<span class="hs-badge hs-badge--watch"><span class="hs-dot"></span>'
                   'Connecting to the live feed…</span>')
@@ -1508,17 +1834,9 @@ with st.sidebar:
                 m('<div class="hs-cap" style="margin:2px 0 2px;">No numbers are shown '
                   'while the feed is down — nothing is estimated in its place. Tap '
                   '“Refresh now” to retry.</div>')
-        # basin-local observation time, the same base the engine clock uses
         _when = _live_base_time(obs).strftime("%H:%M:%S") if obs.fetched_at else "—"
         _age = " · cached" if (obs.ok and obs.stale) else ""
         m(f'<div class="hs-updated">Updated <b>{_when}</b>{_age} · {obs.source}</div>')
-
-        # Dam level lives in the main-panel "Controls" box (always rendered,
-        # both modes) so its value survives a Live <-> Demo switch — see the
-        # Controls box below. A short pointer here for anyone looking in the
-        # sidebar.
-        m('<div class="hs-cap" style="margin:2px 0 4px;">Dam water level: set it '
-          'in <b>Controls</b> at the top of the main page.</div>')
 
         m('<div class="hs-rail-h">Live readings</div>')
         _rows = [
@@ -2120,7 +2438,7 @@ def render_disaster(s, d, place=None):
             ti_val, ti_unit = f"{tto/60:.1f}", "hr"
         _first_zones = ", ".join(_esc(z["zone"]) for z in pl.sectors[:2]) or "—"
         m(
-            '<div class="hs-readouts" style="grid-template-columns:1fr 1fr;">'
+            '<div class="hs-readouts hs-readouts--2col">'
             + metric("Time to impact", ti_val, ti_unit, _first_zones)
             + metric("River above levee", f"{s.overtop_depth:.1f}", "m", "Forecast crest height")
             + metric("Households at risk", f"{at_risk:,}", "",
@@ -3406,18 +3724,8 @@ def _render_live_unreachable(obs=None, connecting: bool = False):
     with c2:
         if st.button("🎬 Use demo mode instead", key="live_fallback_demo",
                      width="stretch"):
-            ss.mode = "demo"
-            ss.tick = 0
-            ss.last_tick_time = time.monotonic()
+            ss["_pending_mode"] = "demo"
             _safe_rerun()
-
-
-def _safe_rerun():
-    """Rerun the whole app (not just this fragment) across Streamlit versions."""
-    try:
-        st.rerun(scope="app")
-    except TypeError:            # Streamlit < 1.37 has no scope argument
-        st.rerun()
 
 
 def render_dashboard():
@@ -3530,50 +3838,24 @@ else:
     _run_every = ss.interval if (ss.live and ss.tick < H.TICKS_MAX) else None
 
 # ============================================================================
-# CONTROLS — Live/Demo switch + dam level, in the MAIN panel (not the sidebar)
+# MOBILE TOP BAR — quick drawer open for Location, Mode & Dam Level on phones
 # ============================================================================
-# On a phone Streamlit hides the sidebar behind the menu button, so the two
-# controls people actually need — the Live/Demo switch and the dam level —
-# were invisible on mobile. They live here now, at the top of the main page,
-# in both modes. The dam slider is rendered in BOTH modes on purpose: it used
-# to exist only in Live mode, so switching Live -> Demo -> Live destroyed the
-# widget and its value reset to 0% (the reservoir "emptied" itself). Rendered
-# always, the value survives the switch. In Demo mode the slider does not
-# change the scripted scenario; it is kept so the Live value is not lost.
 _cur_basin_label = (
     current_basin().name if ss.mode == "live" else "Upper Bhima Basin (Pune)"
 )
 _mode_label = "Live data" if ss.mode == "live" else "Demo simulation"
 m(
     '<div class="hs-mobile-bar">'
-    f'<div class="hs-mobile-bar__info"><span class="hs-mobile-bar__dot"></span>'
+    '<div class="hs-mobile-bar__info"><span class="hs-mobile-bar__dot"></span>'
     f'<span class="hs-mobile-bar__title">{_esc(_cur_basin_label)}</span>'
     f'<span class="hs-mobile-bar__mode">{_mode_label}</span></div>'
-    '<button class="hs-mobile-bar__btn" type="button" '
-    'onclick="const b=window.parent.document.querySelector(\'[data-testid=&quot;collapsedControl&quot;] button, [data-testid=&quot;collapsedControl&quot;]\');if(b)b.click();">'
-    '☰ Basins &amp; Feed'
+    '<div class="hs-mobile-bar__actions">'
+    '<button class="hs-mobile-bar__btn hs-mobile-open-sidebar" type="button">'
+    '☰ Location &amp; Controls'
     '</button>'
     '</div>'
+    '</div>'
 )
-
-with st.expander("⚙️  Controls — Live / Demo & dam level", expanded=False):
-    # Mode switch: flip between the scripted demo and real, live basin data.
-    st.radio(
-        "Mode", ["demo", "live"], key="mode",
-        format_func=lambda k: "🎬  Demo mode" if k == "demo" else "🛰️  Live data",
-        on_change=_on_mode_change,
-    )
-    m('<div class="hs-rail-h" style="margin-top:10px;">Dam water level</div>')
-    m('<div class="hs-cap" style="margin:-4px 0 6px;">How full is the dam right '
-      'now? Move the slider to match the dam\'s actual filling — 78% is the '
-      'usual level. There is no live dam-level feed, so the worker sets it by '
-      'hand; the rainfall forecast and gate plan are computed from it. '
-      'Used in Live mode.</div>')
-    # key="res_pct" binds the widget straight to session state, so the
-    # "usual level" callback below can set it without a value=/key clash.
-    st.slider("How full is the dam? (%)", 0, 100, key="res_pct")
-    st.button("Set to usual level (78%)", key="res_pct_normal_btn",
-              on_click=_set_seasonal_normal, width="stretch")
 
 
 st.fragment(render_dashboard, run_every=_run_every)()
