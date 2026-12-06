@@ -1006,6 +1006,10 @@ _UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
   try { doc = (window.parent && window.parent.document) || document; } catch (e) { doc = document; }
   if (!doc || doc.__hsUiBound) return;
   doc.__hsUiBound = true;
+  doc.__hsUserToggledSidebar = false;
+  var hsAutoClicking = false;
+  var hsLastExpandTry = 0;
+
   function asyncClick(el){
     if (!el) return;
     setTimeout(function(){ try { el.click(); } catch(e){} }, 0);
@@ -1015,19 +1019,55 @@ _UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
       || doc.querySelector('[data-testid="stSidebarCollapseButton"]');
   }
   function getExpandBtn(){
-    return doc.querySelector('[data-testid="stExpandSidebarButton"]')
+    return doc.querySelector('[data-testid="stExpandSidebarButton"] button')
+      || doc.querySelector('[data-testid="stExpandSidebarButton"]')
       || doc.querySelector('[data-testid="collapsedControl"] button')
       || doc.querySelector('[data-testid="collapsedControl"]');
   }
+
+  function ensureOpenedOnLoad(){
+    if (doc.__hsUserToggledSidebar) return;
+    var sb = doc.querySelector('[data-testid="stSidebar"]');
+    if (!sb) return;
+    if (sb.getAttribute('aria-expanded') === 'true') return;
+    var now = Date.now();
+    if (now - hsLastExpandTry < 450) return;
+    var eb = getExpandBtn();
+    if (!eb) return;
+    hsLastExpandTry = now;
+    hsAutoClicking = true;
+    try { eb.click(); } catch(e){}
+    setTimeout(function(){ hsAutoClicking = false; }, 0);
+  }
+
+  // Keep ensuring sidebar is open across initial mount & cold-start reruns (up to 8s),
+  // stopping immediately as soon as the user closes or toggles it.
+  var bootStart = Date.now();
+  var bootTimer = setInterval(function(){
+    if (doc.__hsUserToggledSidebar || (Date.now() - bootStart) > 8000) {
+      clearInterval(bootTimer);
+      return;
+    }
+    ensureOpenedOnLoad();
+  }, 200);
+  setTimeout(ensureOpenedOnLoad, 50);
+
   doc.addEventListener('click', function(ev) {
+    if (hsAutoClicking) return;
     var t = ev.target && ev.target.closest ? ev.target : null;
     if (!t) return;
+    if (t.closest('[data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"]')) {
+      doc.__hsUserToggledSidebar = true;
+      return;
+    }
     if (t.closest('.hs-sidebar-close-btn')) {
+      doc.__hsUserToggledSidebar = true;
       ev.preventDefault();
       asyncClick(getCollapseBtn());
       return;
     }
     if (t.closest('.hs-mobile-open-sidebar')) {
+      doc.__hsUserToggledSidebar = true;
       ev.preventDefault();
       var eb = getExpandBtn();
       if (eb) { asyncClick(eb); return; }
@@ -1040,6 +1080,7 @@ _UI_DELEGATE_HTML = """<span class="hs-js-hook" aria-hidden="true"></span>
         var sr = sb.getBoundingClientRect();
         var inDrawerBox = (ev.clientX >= sr.left && ev.clientX <= sr.right && ev.clientY >= sr.top && ev.clientY <= sr.bottom);
         if (!inDrawerBox) {
+          doc.__hsUserToggledSidebar = true;
           asyncClick(getCollapseBtn());
         }
       }
