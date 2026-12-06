@@ -655,10 +655,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hs-banner__title{ font-size:clamp(15px, 2vw, 18px); font-weight:700; color:var(--ink); margin-bottom:3px; }
 .hs-banner__sub{ font-size:13px; color:#3a4b57; line-height:1.5; }
 
-.hs-wx-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
-.hs-wx-box{ background:#F7FAFB; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
-.hs-wx-box__k{ font-size:11px; color:var(--muted); }
-.hs-wx-box__v{ font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600; color:var(--brand); margin-top:2px; }
+.hs-wx-grid{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:8px; width:100%; margin:4px 0 12px !important; box-sizing:border-box; }
+.hs-wx-box{ background:#F7FAFB; border:1px solid var(--line); border-radius:8px; padding:9px 10px; min-width:0; overflow:hidden; }
+.hs-wx-box__k{ font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hs-wx-box__v{ font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600; color:var(--brand); margin-top:2px; white-space:nowrap; }
+[data-testid="stSidebar"] [data-testid="stMarkdown"],
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stElementContainer"]{
+  width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+}
+[data-testid="stSidebar"] .hs-rail-h{ margin:10px 0 4px !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"]{
+  width:100% !important; max-width:100% !important; box-sizing:border-box !important;
+  margin:4px 0 8px 0 !important;
+}
 
 /* streamlit tabs -> swipeable responsive segmented nav ------------------- */
 .stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"]{
@@ -727,8 +737,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border:1px solid var(--line) !important;
   border-radius:var(--radius) !important;
   box-shadow:var(--shadow) !important;
-  margin-bottom:12px !important;
+  margin:4px 0 12px 0 !important;
   width:100% !important;
+  box-sizing:border-box !important;
 }
 [data-testid="stExpander"] summary{
   font-size:13.5px !important;
