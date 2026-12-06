@@ -632,6 +632,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hs-comp-row .k{ color:var(--muted); }
 .hs-comp-row .v{ font-weight:600; color:var(--ink); text-align:right; }
 
+/* simplified human-friendly summary tiles & status banners --------------- */
+.hs-simple-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; width:100%; margin:12px 0; }
+.hs-simple-tile{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:clamp(12px, 2vw, 16px); box-shadow:var(--shadow); display:flex; flex-direction:column; gap:4px; }
+.hs-simple-tile__lbl{ font-size:12px; font-weight:600; color:var(--muted); }
+.hs-simple-tile__val{ font-size:clamp(18px, 2.4vw, 22px); font-weight:700; color:var(--brand); line-height:1.2; }
+.hs-simple-tile__sub{ font-size:12px; color:var(--muted); line-height:1.4; }
+
+.hs-banner{ background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--teal);
+  border-radius:var(--radius); padding:clamp(14px, 2.5vw, 18px); box-shadow:var(--shadow);
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+.hs-banner--safe{ border-left-color:var(--safe); background:#F5FBF8; }
+.hs-banner--watch{ border-left-color:var(--watch); background:#FEFCF4; }
+.hs-banner--warning{ border-left-color:var(--warning); background:#FFF9F4; }
+.hs-banner--critical{ border-left-color:var(--critical); background:#FFF6F5; }
+.hs-banner__title{ font-size:clamp(15px, 2vw, 18px); font-weight:700; color:var(--ink); margin-bottom:3px; }
+.hs-banner__sub{ font-size:13px; color:#3a4b57; line-height:1.5; }
+
+.hs-wx-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+.hs-wx-box{ background:#F7FAFB; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+.hs-wx-box__k{ font-size:11px; color:var(--muted); }
+.hs-wx-box__v{ font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600; color:var(--brand); margin-top:2px; }
+
 /* streamlit tabs -> swipeable responsive segmented nav ------------------- */
 .stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"]{
   gap:4px;
@@ -765,6 +788,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 900px){
   .hs-dipole{ grid-template-columns:1fr; }
   .hs-readouts{ grid-template-columns:repeat(2, 1fr) !important; }
+  .hs-simple-grid{ grid-template-columns:repeat(2, 1fr); }
   .hs-arch{ grid-template-columns:1fr; }
   .hs-pattern-grid{ grid-template-columns:1fr; }
   .hs-stepper{ grid-template-columns:1fr; }
@@ -910,6 +934,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Small Phones (max-width: 580px) */
 @media (max-width: 580px){
   .hs-readouts, .hs-readouts--2col{ grid-template-columns:1fr !important; }
+  .hs-simple-grid{ grid-template-columns:1fr; }
   .hs-ai-grid{ grid-template-columns:1fr; gap:10px; }
   .hs-ai-stat{ padding:12px 14px; }
   .hs-ai-stat__val{ font-size:19px; }
@@ -1043,15 +1068,15 @@ def _plabels(place):
     """
     if place is None:
         return {
-            "farmer_sub": "Flash-drought early warning — Junnar &amp; Daund belt",
-            "dam_sub": "Forecast-informed release — Khadakwasla Reservoir",
-            "agri_belt": "Junnar–Daund belt",
+            "farmer_sub": "Crop watering &amp; soil moisture guide — Junnar &amp; Daund",
+            "dam_sub": "Dam fullness &amp; safe water release — Khadakwasla Dam",
+            "agri_belt": "Junnar–Daund farmlands",
         }
     # HTML-escape the region-derived belt name for headings
     belt = place.agri_belt.replace("&", "&amp;")
     return {
-        "farmer_sub": f"Flash-drought early warning — {belt}",
-        "dam_sub": f"Forecast-informed release — {place.reservoir}",
+        "farmer_sub": f"Crop watering &amp; soil moisture guide — {belt}",
+        "dam_sub": f"Dam fullness &amp; safe water release — {place.reservoir}",
         "agri_belt": place.agri_belt,
     }
 
@@ -1248,10 +1273,8 @@ def render_basin_snapshot(s, height=243):
       '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--warning)"></span>Elevated</span>'
       '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--critical)"></span>Critical</span>'
       '</div>'
-      '<div class="hs-cap" style="margin-top:4px;">Marker colour is the live severity '
-      'and marker size is the basin centre vs. its two hazard signals; hover any marker for '
-      'the figures behind it. Basin centre uses live coordinates — hotspot markers are '
-      'indicative placements around the centre, not surveyed hazard polygons.</div>')
+      '<div class="hs-cap" style="margin-top:4px;">Hover or tap any dot on the map to see local conditions. '
+      'Marker colour matches the current safety level.</div>')
 
 
 def _risk_sev(risk) -> str:
@@ -1323,12 +1346,10 @@ def render_evacuation_map(s, tto, at_risk, height=320, place=None):
       '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--critical)"></span>Evacuate now (≤100 min)</span>'
       '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--warning)"></span>Stand by (≤120 min)</span>'
       '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--watch)"></span>Monitor (>120 min)</span>'
-      '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--safe)"></span>Safe ground</span>'
+      '<span class="hs-leg"><span class="hs-leg__sw" style="background:var(--safe)"></span>Safe shelter</span>'
       '</div>'
-      '<div class="hs-cap" style="margin-top:4px;">Colour bands are the engine\'s own '
-      'escalation thresholds (100 / 120 minutes to levee overtopping) and marker area '
-      'scales with the households exposed in each zone. Zone positions are indicative '
-      'placements around the basin centre, not surveyed boundaries.</div>')
+      '<div class="hs-cap" style="margin-top:4px;">Larger circles mean more homes in that area. '
+      'Zone positions are indicative — always follow local district alerts.</div>')
 
 
 # ============================================================================
@@ -1793,10 +1814,10 @@ with st.sidebar:
     # ---- INTERACTIVE DAM CONTROL (rendered in BOTH modes inside the sidebar so
     # its value survives Live <-> Demo switches without resetting to 0%) ----
     m('<div class="hs-rail-h" style="margin-top:14px;">Interactive Dam Control</div>')
-    m('<div class="hs-cap" style="margin:-4px 0 6px;">Manual operator input '
-      '· IoT telemetry pending CWC SCADA integration. The '
-      'forecast and pre-release are computed live from this setting — 78% is the '
-      'seasonal normal.</div>')
+    m('<div class="hs-cap" style="margin:-4px 0 6px;font-size:11.5px;">'
+      'Move this slider to set how full the dam is right now (78% is typical). '
+      '<span style="opacity:.85;">Manual operator input · IoT telemetry pending CWC SCADA '
+      'integration · the forecast and pre-release are computed live from this setting.</span></div>')
     st.slider("Manual operator input — reservoir level (%)", 0, 100, key="res_pct")
     st.button("Set to Seasonal Normal (78%)", key="res_pct_normal_btn",
               on_click=_set_seasonal_normal, width="stretch")
@@ -1838,22 +1859,20 @@ with st.sidebar:
         _age = " · cached" if (obs.ok and obs.stale) else ""
         m(f'<div class="hs-updated">Updated <b>{_when}</b>{_age} · {obs.source}</div>')
 
-        m('<div class="hs-rail-h">Live readings</div>')
-        _rows = [
+        m('<div class="hs-rail-h">Weather right now</div>')
+        _soil_word = "Dry" if (obs.soil_moisture or 0) < 0.18 else ("Normal" if (obs.soil_moisture or 0) < 0.28 else "Wet")
+        _wx_cards = [
             ("Temperature", _live_val(obs.temp_now, " °C")),
-            ("Rain peak (8 h)", _live_val(obs.rain_peak, " mm/hr")),
-            ("Root-zone soil", _live_val(obs.soil_moisture, " m³/m³", "{:.2f}")),
-            ("Reference ET₀", _live_val(obs.et0_now, " mm/d")),
+            ("Rain (8h peak)", _live_val(obs.rain_peak, " mm/h")),
+            ("Soil wetness", _soil_word if obs.ok else "—"),
             ("Humidity", _live_val(obs.humidity, " %", "{:.0f}")),
         ]
-        _rd = ""
-        for _lab, _val in _rows:
-            _rd += ('<div style="display:flex;justify-content:space-between;gap:10px;'
-                    'padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px;">'
-                    f'<span style="color:var(--muted);">{_lab}</span>'
-                    '<span style="font-family:\'IBM Plex Mono\',monospace;font-weight:600;'
-                    f'color:var(--brand);">{_val}</span></div>')
-        m(_rd)
+        _wx_html = "".join(
+            f'<div class="hs-wx-box"><div class="hs-wx-box__k">{_lab}</div>'
+            f'<div class="hs-wx-box__v">{_val}</div></div>'
+            for _lab, _val in _wx_cards
+        )
+        m(f'<div class="hs-wx-grid">{_wx_html}</div>')
         if not obs.ok and obs.error:
             m(f'<div class="hs-cap" style="margin-top:8px;color:var(--warning);">'
               f'Fetch note: {obs.error}</div>')
@@ -1972,68 +1991,73 @@ def render_overview(s, d, place=None):
     fsev, dsev = s.flood_sev, s.drought_sev
     belt = _plabels(place)["agri_belt"]
     flood_desc = (
-        "Inflows are near baseline and the reservoir is operating within its normal rule curve."
+        "River flow is normal and the dam has plenty of room. No flooding is expected."
         if fsev == "safe" else
-        "Cloudburst cells over the Western Ghats are feeding fast inflow into the reservoir "
-        "system, and local runoff is lifting the urban river stage.")
+        "Heavy rain upstream is sending extra water into the dam and raising river levels downstream.")
     drought_desc = (
-        f"Root-zone moisture across the {belt} is close to field capacity. "
-        "No irrigation action is required."
+        f"Soil across {belt} has healthy moisture. Crops do not need extra watering right now."
         if dsev == "safe" else
-        f"Root-zone moisture across the {belt} is dropping faster than crops can "
-        "tolerate, well before any visible wilting.")
+        f"Soil across {belt} is drying out quickly. Plan early morning watering before crops stress.")
+
+    flood_flow_word = "Normal" if s.inflow_peak < H.SAFE_CHANNEL else ("Heavy" if s.inflow_peak < H.LEVEE_Q else "Very heavy")
+    tto_word = "Not expected" if not math.isfinite(s.time_to_overtop_min) else _mins(s.time_to_overtop_min)
+    soil_word = "Healthy" if dsev == "safe" else ("Getting dry" if dsev == "watch" else "Dry — water soon")
+    dam_note = "Safe space available" if s.reservoir_pct < 85 else "Near full — check Dam tab"
+
     m(
         '<div class="hs-dipole">'
         # Flood block
         '<div class="hs-hazard hs-hazard--flood"><div class="hs-hazard__top">'
-        '<span class="hs-hazard__eyebrow"><b>Flood</b> — western catchment</span>'
+        '<span class="hs-hazard__eyebrow"><b>Flood &amp; River Safety</b></span>'
         + badge(SEV_LABEL[fsev], fsev) +
         f'</div><div class="hs-hazard__h">{FLOOD_HEAD[fsev]}</div>'
         f'<div class="hs-hazard__desc">{flood_desc}</div>'
         '<div class="hs-hazard__mini">'
-        f'<div><div class="k">Peak inflow (forecast)</div><div class="v">{s.inflow_peak:.0f} m³/s</div></div>'
-        f'<div><div class="k">Time to levee overtopping</div><div class="v">{_mins(s.time_to_overtop_min)}</div></div>'
+        f'<div><div class="k">Incoming river flow</div><div class="v">{flood_flow_word} ({s.inflow_peak:.0f} m³/s)</div></div>'
+        f'<div><div class="k">River overflow time</div><div class="v">{tto_word}</div></div>'
         '</div></div>'
         # Drought block
         '<div class="hs-hazard hs-hazard--drought"><div class="hs-hazard__top">'
-        '<span class="hs-hazard__eyebrow"><b>Drought</b> — eastern agri belt</span>'
+        f'<span class="hs-hazard__eyebrow"><b>Farms &amp; Soil Moisture</b> — {_esc(belt)}</span>'
         + badge(SEV_LABEL[dsev], dsev) +
         f'</div><div class="hs-hazard__h">{DROUGHT_HEAD[dsev]}</div>'
         f'<div class="hs-hazard__desc">{drought_desc}</div>'
         '<div class="hs-hazard__mini">'
-        f'<div><div class="k">Evaporative stress</div><div class="v">{_esp_ordinal(s.esp)} %ile</div></div>'
-        f'<div><div class="k">Warning lead time</div><div class="v">{s.lead_time_days} days</div></div>'
+        f'<div><div class="k">Soil health</div><div class="v">{soil_word}</div></div>'
+        f'<div><div class="k">Early warning lead</div><div class="v">{s.lead_time_days} days ahead</div></div>'
         '</div></div>'
         '</div>'
     )
 
-    st.write("")
-    m(note("This basin faces a <b>dipole crisis</b> — floods and droughts strike the same "
-           "region within days of each other. HydroSentry-AI watches for both at once and "
-           "issues one clear instruction per audience."))
-
-    st.write("")
-    m(h2("Performance at a glance", "How the system is doing right now"))
-    m('<div class="hs-cap">In plain words: ESP = how dry the air is vs. the soil, as a percentile. '
-      'KGE = how well the model matches past river data. POD = how often it catches a real drought. '
-      'FIRO = releasing a little water early, before a flood, to make room for it.</div>')
     m(
-        '<div class="hs-readouts">'
-        + metric("Operational Real-Time Engine Execution", f"{s.real_compute_ms:.2f}", "ms",
-                 "Measured this update — deterministic physics")
-        + metric("Model accuracy (KGE) — historical, fixed", f"{s.kge:.2f}", "", "Fixed validation score, not measured this update")
-        + metric("Drought lead time — historical, fixed", f"{s.lead_time_days}", "days", "Fixed validation figure, not measured this update")
-        + metric("Soil-moisture match (R) — historical, fixed", f"{s.r_smap:.2f}", "", "Fixed validation score, not measured this update")
-        + metric("Drought detection rate (POD) — historical, fixed", f"{s.pod:.2f}", "POD", "Fixed validation score, not measured this update")
-        + metric("Mass balance closure", ("0" if _mass_balance(s)["resid"] == 0 else f'{_mass_balance(s)["resid"]:+.0e}'), "acre-ft",
-                 "Water unaccounted for — re-integrated this update")
-        + '</div>'
+        '<div class="hs-simple-grid">'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Dam fullness</div>'
+        f'<div class="hs-simple-tile__val">{s.reservoir_pct:.0f}%</div>'
+        f'<div class="hs-simple-tile__sub">{dam_note}</div>'
+        '</div>'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Flood status</div>'
+        f'<div class="hs-simple-tile__val">{SEV_LABEL[fsev]}</div>'
+        f'<div class="hs-simple-tile__sub">Downstream flow {s.q_downstream:.0f} m³/s</div>'
+        '</div>'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Crop watering</div>'
+        f'<div class="hs-simple-tile__val">{"Extra needed" if dsev in ("warning", "critical") else "Normal schedule"}</div>'
+        f'<div class="hs-simple-tile__sub">{_esc(belt)}</div>'
+        '</div>'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Homes in low areas</div>'
+        f'<div class="hs-simple-tile__val">{s.households_at_risk:,}</div>'
+        f'<div class="hs-simple-tile__sub">{"All areas safe right now" if s.households_at_risk == 0 else "See Flood Safety tab"}</div>'
+        '</div>'
+        '</div>'
     )
 
     st.write("")
-    col_a, col_b = st.columns([1.35, 1])
+    col_a, col_b = st.columns([1.25, 1])
     with col_a:
-        m(h2("Active directives", "Latest certified instructions issued"))
+        m(h2("What is happening now", "Simple updates for residents, farmers & dam staff"))
         rows = ""
         for t, sev, txt in d["feed"]:
             rows += (f'<div class="hs-feed__row"><span class="hs-feed__time">{t}</span>'
@@ -2041,8 +2065,26 @@ def render_overview(s, d, place=None):
                      f' &nbsp;{txt}</span></div>')
         m('<div class="hs-panel hs-feed">' + rows + '</div>')
     with col_b:
-        m(h2("Basin snapshot", "Live overview" if ss.mode == "live" else "Demo snapshot"))
+        m(h2("Area map", "Live safety overview" if ss.mode == "live" else "Demo area map"))
         render_basin_snapshot(s, height=243)
+
+    st.write("")
+    with st.expander("📊 Technical engine numbers (for researchers & engineers)", expanded=False):
+        m(h2("Performance at a glance", "System validation & live calculation speed"))
+        m('<div class="hs-cap">ESP = evaporative stress percentile; KGE = flow match accuracy; '
+          'POD = drought catch rate; FIRO = forecast-informed early release.</div>')
+        m(
+            '<div class="hs-readouts">'
+            + metric("Operational Real-Time Engine Execution", f"{s.real_compute_ms:.2f}", "ms",
+                     "Measured this update — deterministic physics")
+            + metric("Model accuracy (KGE) — historical, fixed", f"{s.kge:.2f}", "", "Fixed validation score, not measured this update")
+            + metric("Drought lead time — historical, fixed", f"{s.lead_time_days}", "days", "Fixed validation figure, not measured this update")
+            + metric("Soil-moisture match (R) — historical, fixed", f"{s.r_smap:.2f}", "", "Fixed validation score, not measured this update")
+            + metric("Drought detection rate (POD) — historical, fixed", f"{s.pod:.2f}", "POD", "Fixed validation score, not measured this update")
+            + metric("Mass balance closure", ("0" if _mass_balance(s)["resid"] == 0 else f'{_mass_balance(s)["resid"]:+.0e}'), "acre-ft",
+                     "Water unaccounted for — re-integrated this update")
+            + '</div>'
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -2050,18 +2092,23 @@ def render_overview(s, d, place=None):
 # ---------------------------------------------------------------------------
 def render_farmer(s, d, place=None):
     fd = d["farmer"]
-    m(h2("Farmer advisory", _plabels(place)["farmer_sub"]))
-    if s.drought_sev in ("warning", "critical"):
-        m(note(f"Your soil is drying at the roots <b>{s.lead_time_days} days before</b> the crop "
-               "would look thirsty. Acting now, at the right time of day, can save the harvest.",
-               label="Why this matters"))
-    else:
-        m(note("Root-zone moisture is healthy right now. This page will raise a timed, "
-               "plain-language alert the moment evaporative stress starts to climb.",
-               label="Why this matters"))
-    st.write("")
+    _fsev = fd["severity"]
+    _ftitle = (
+        "🌾 Water your crops early tomorrow morning"
+        if _fsev in ("warning", "critical")
+        else "✅ Soil moisture looks good — normal watering is fine"
+    )
+    _fsub = (
+        f"Soil below the surface is drying out faster than usual. Acting {s.lead_time_days} days early protects crop yield."
+        if _fsev in ("warning", "critical")
+        else "Root-zone moisture is healthy right now. Follow your regular irrigation schedule."
+    )
+    m(f'<div class="hs-banner hs-banner--{_fsev}">'
+      f'<div><div class="hs-banner__title">{_ftitle}</div>'
+      f'<div class="hs-banner__sub">{_fsub}</div></div>'
+      f'{badge(H.SEV_LABEL[_fsev], _fsev)}</div>')
 
-    col_l, col_r = st.columns([1.15, 1])
+    col_l, col_r = st.columns([1.1, 1])
 
     with col_l:
         m(directive(
@@ -2073,31 +2120,25 @@ def render_farmer(s, d, place=None):
             meta=fd["meta"],
             cert=fd["cert"],
         ))
-        render_role_support(s, d, "farmer", place)
         st.write("")
-        m(h2("Message for farmers", "Draft SMS in Marathi and Hindi — not sent yet"))
+        m(h2("SMS alert for farmers", "Ready in Marathi & English (preview only)"))
         sms = d["sms"]
         m(
-            '<div class="hs-sms"><div class="hs-sms__top">📩 SMS advisory</div>'
+            '<div class="hs-sms"><div class="hs-sms__top">📩 Draft SMS advisory</div>'
             '<div class="hs-sms__bubble">'
             f'<div class="hs-sms__mr">{sms["mr"]}</div>'
             f'<div class="hs-sms__en">{sms["en"]}</div>'
-            f'</div><div class="hs-sms__sent">Draft SMS — not sent yet · {sms["sent"]:,} farmers on the list.</div></div>'
+            f'</div><div class="hs-sms__sent">Preview — not sent yet · {sms["sent"]:,} farmers on list.</div></div>'
         )
+        render_role_support(s, d, "farmer", place)
 
     with col_r:
-        m(h2("Evaporative stress", "How thirsty the air is vs. what soil can give"))
+        m(h2("How fast is the soil drying?", "0 = very dry danger · 100 = very wet"))
         if HAS_PLOTLY:
-            # Bands are the engine's own drought thresholds, verbatim:
-            # hydro_engine escalates at esp < 10 (critical), < 30 (warning),
-            # < 50 (watch). The ticks land on those boundaries and nowhere else,
-            # so the dial reads as the model's decision boundaries rather than
-            # as decorative shading. 50 is the climatological median by
-            # construction, which is what the delta is measured against.
             fig = go.Figure(go.Indicator(
                 mode="gauge+number+delta",
                 value=s.esp,
-                number={"suffix": f"{_ordinal_suffix(int(round(s.esp)))} %ile", "font": {"size": 30, "color": C["brand"]},
+                number={"suffix": f"{_ordinal_suffix(int(round(s.esp)))} / 100", "font": {"size": 28, "color": C["brand"]},
                         "valueformat": ".1f"},
                 delta={"reference": 50.0, "valueformat": "+.1f",
                        "increasing": {"color": C["safe"]},
@@ -2121,76 +2162,67 @@ def render_farmer(s, d, place=None):
             st.plotly_chart(style_fig(fig, 210), width="stretch",
                             config={"displayModeBar": False, "responsive": True})
         else:
-            chart_placeholder("Evaporative Stress Percentile gauge", 210)
-        m(f'<div class="hs-cap">Evaporative Stress Percentile (ESP) — today\'s ET/PET '
-          f'stress placed on the historical distribution (ESR now {s.esr:.2f} against a '
-          f'climatology of {H.ESR_CLIM_MU:.2f}±{H.ESR_CLIM_SD:.2f}). Bands: '
-          f'&lt;10 critical · &lt;30 warning · &lt;50 watch. Delta is measured against the '
-          f'50th-percentile median.</div>')
+            chart_placeholder("Soil drying meter", 210)
+        m('<div class="hs-cap">Scores under <b>30</b> (orange/red) mean warm air is pulling water out faster than crops can handle.</div>')
 
         st.write("")
-        # The x-axis resolution differs by mode: demo walks whole days from the
-        # event start, live samples hourly over the past 48 h. Say which, rather
-        # than letting an unlabelled axis imply the wrong horizon.
         _has_sm = bool(s.sm_days.size and s.sm_series.size)
         _rel = (s.sm_days - s.sm_days.max()) if _has_sm else None
         _span = float(abs(_rel.min())) if _has_sm else 0.0
-        m(h2("Root-zone moisture",
-             f"Past {_span:.0f} days, hourly" if _span <= 3
-             else f"Since the event began · {_span:.0f} days"))
+        m(h2("Soil water over time",
+             f"Past {_span:.0f} days" if _span <= 3
+             else f"Past {_span:.0f}-day trend"))
         if HAS_PLOTLY and _has_sm:
-            rel_days = _rel.tolist()                                # today = 0
+            rel_days = _rel.tolist()
             soil = s.sm_series.tolist()
             fig2 = go.Figure()
-            # observed / simulated drying curve
             fig2.add_trace(go.Scatter(
-                x=rel_days, y=soil, mode="lines+markers", name="Root-zone θ",
+                x=rel_days, y=soil, mode="lines+markers", name="Soil moisture now",
                 line=dict(color=C["drought"], width=2.5),
                 marker=dict(size=4, color=C["drought"]),
                 fill="tozeroy", fillcolor=_rgba_css(C["drought"], 0.10),
-                hovertemplate="θ %{y:.3f} m³/m³<br>%{x:+.2f} d from now"
-                              "<extra></extra>"))
-            # forward projection to the wilting point at the current drying rate
+                hovertemplate="Moisture %{y:.3f} m³/m³<br>%{x:+.1f} d<extra></extra>"))
             if math.isfinite(s.days_to_wilting) and s.days_to_wilting > 0:
                 fig2.add_trace(go.Scatter(
                     x=[0.0, s.days_to_wilting], y=[s.soil_moisture, H.THETA_WP],
-                    mode="lines", name="Projected at current drying rate",
+                    mode="lines", name="If no rain / watering",
                     line=dict(color=C["critical"], width=2, dash="dot"),
-                    hovertemplate="projected θ %{y:.3f} m³/m³<br>"
-                                  "%{x:+.1f} d from now<extra></extra>"))
+                    hovertemplate="Projected %{y:.3f}<br>%{x:+.1f} d ahead<extra></extra>"))
                 fig2.add_annotation(
-                    x=s.days_to_wilting, y=H.THETA_WP, text=f"wilting in {s.days_to_wilting:.1f} d",
+                    x=s.days_to_wilting, y=H.THETA_WP, text=f"Dry in ~{s.days_to_wilting:.0f} d",
                     showarrow=True, arrowhead=0, arrowwidth=1,
                     arrowcolor=C["critical"], ax=-6, ay=-26,
                     font=dict(size=10, color=C["critical"]))
             fig2.add_hline(y=H.THETA_FC, line=dict(color=C["teal"], width=1.3, dash="dash"),
-                           annotation_text=f"Field capacity {H.THETA_FC:.2f}",
+                           annotation_text="Healthy soil water",
                            annotation_position="top right", annotation_font_size=10)
             fig2.add_hline(y=H.THETA_WP, line=dict(color=C["critical"], width=1.5, dash="dash"),
-                           annotation_text=f"Wilting point {H.THETA_WP:.2f}",
+                           annotation_text="Crops wilt below",
                            annotation_position="bottom right",
                            annotation_font_size=10)
             fig2.add_vline(x=0.0, line=dict(color=C["muted"], width=1, dash="dot"))
             fig2.update_layout(
                 yaxis=dict(range=[0, max(0.40, H.THETA_FC + 0.06)],
-                           title="θ  (m³/m³)", gridcolor=C["line"],
+                           title="Soil water level", gridcolor=C["line"],
                            tickformat=".2f", zeroline=False),
-                xaxis=dict(title="days from now  (negative = past)",
+                xaxis=dict(title="Days (0 = today)",
                            gridcolor="rgba(0,0,0,0)", ticksuffix=" d",
                            zeroline=False))
             st.plotly_chart(style_fig(fig2, 215, legend=True), width="stretch",
                             config={"displayModeBar": False, "responsive": True})
         else:
-            chart_placeholder("Root-zone moisture trend", 215)
-        _wilt_txt = (f"wilting projected in {s.days_to_wilting:.1f} days at the current "
-                     f"drying rate of {s.et_actual:.2f} mm/day"
+            chart_placeholder("Soil water trend", 215)
+        _wilt_txt = (f"Without rain or watering, crops may start wilting in ~{s.days_to_wilting:.0f} days."
                      if math.isfinite(s.days_to_wilting)
-                     else "no wilting projected at the current drying rate")
-        m(f'<div class="hs-cap">Moisture now at {s.soil_moisture:.3f} m³/m³ '
-          f'(field capacity {H.THETA_FC:.2f}, wilting point {H.THETA_WP:.2f}) — '
-          f'{_wilt_txt}. Projection is a straight-line extrapolation of today\'s '
-          f'actual evapotranspiration over a {H.ROOT_DEPTH_MM:.0f} mm root zone, '
-          f'not a forecast model.</div>')
+                     else "Soil has plenty of moisture right now — no crop stress expected.")
+        m(f'<div class="hs-cap">{_wilt_txt}</div>')
+
+        st.write("")
+        with st.expander("🔬 Agronomist soil data (ESP, θ, ET)", expanded=False):
+            m(f'<div class="hs-cap">Moisture: <b>{s.soil_moisture:.3f} m³/m³</b> · '
+              f'Field capacity: {H.THETA_FC:.2f} · Wilting point: {H.THETA_WP:.2f} · '
+              f'Actual ET: {s.et_actual:.2f} mm/day · ESR: {s.esr:.2f} (climatology '
+              f'{H.ESR_CLIM_MU:.2f}±{H.ESR_CLIM_SD:.2f}) · Root depth {H.ROOT_DEPTH_MM:.0f} mm.</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -2198,14 +2230,45 @@ def render_farmer(s, d, place=None):
 # ---------------------------------------------------------------------------
 def render_dam(s, d, place=None):
     dm = d["dam"]
-    m(h2("Reservoir operations", _plabels(place)["dam_sub"]))
-    m(note("Release a little water <b>now</b> and the reservoir can safely absorb the coming "
-           "surge. Wait too long and the only option is an emergency spill that floods "
-           "downstream. This schedule keeps a safe buffer without wasting water.",
-           label="The trade-off"))
-    st.write("")
+    _dsev = dm["severity"]
+    _dtitle = (
+        f"💧 Open gates early ({s.firo_release:,.0f} m³/s) to absorb incoming rain"
+        if s.firo_release > H.BASE_RELEASE + 5 and not s.past_peak
+        else ("🌊 River surge has peaked — safely holding steady release"
+              if s.firo_release > H.BASE_RELEASE + 5 and s.past_peak
+              else "✅ Dam & river levels are steady — normal operation")
+    )
+    _dsub = (
+        "Releasing water gradually ahead of heavy rainfall prevents a sudden emergency overflow downstream."
+        if _dsev != "safe"
+        else "Water entering the dam is light and safely within river limits."
+    )
+    m(f'<div class="hs-banner hs-banner--{_dsev}">'
+      f'<div><div class="hs-banner__title">{_dtitle}</div>'
+      f'<div class="hs-banner__sub">{_dsub}</div></div>'
+      f'{badge(H.SEV_LABEL[_dsev], _dsev)}</div>')
 
-    col_l, col_r = st.columns([1.15, 1])
+    m(
+        '<div class="hs-simple-grid" style="grid-template-columns:repeat(3, 1fr);">'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Dam fullness now</div>'
+        f'<div class="hs-simple-tile__val">{s.reservoir_pct:.1f}%</div>'
+        f'<div class="hs-simple-tile__sub">Started at {s.start_frac * 100:.0f}% today</div>'
+        '</div>'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Water flowing in</div>'
+        f'<div class="hs-simple-tile__val">{s.inflow_now:,.0f} m³/s</div>'
+        f'<div class="hs-simple-tile__sub">Peak forecast: {s.inflow_peak:,.0f} m³/s</div>'
+        '</div>'
+        '<div class="hs-simple-tile">'
+        '<div class="hs-simple-tile__lbl">Downstream river safety</div>'
+        f'<div class="hs-simple-tile__val">{"Safe" if s.q_downstream <= H.SAFE_CHANNEL else ("Near bank" if s.q_downstream < H.LEVEE_Q else "Overflowing")}</div>'
+        f'<div class="hs-simple-tile__sub">{s.q_downstream:,.0f} m³/s (safe limit: {H.SAFE_CHANNEL:,.0f})</div>'
+        '</div>'
+        '</div>'
+    )
+
+    col_l, col_r = st.columns([1.1, 1])
 
     with col_l:
         m(directive(
@@ -2217,9 +2280,8 @@ def render_dam(s, d, place=None):
             meta=dm["meta"],
             cert=dm["cert"],
         ))
-        render_role_support(s, d, "dam", place)
         st.write("")
-        m(h2("Gate schedule", "Planned gate operations across the event"))
+        m(h2("Gate timetable", "When gates adjust over the next few hours"))
         rows_html = ""
         for r in H.gate_schedule(s):
             if r["status"] == "now":
@@ -2237,17 +2299,14 @@ def render_dam(s, d, place=None):
                 f'<td class="num">{r["level"]}</td></tr>')
         m(
             '<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-            f'<th>Time ({_esc(ss.get("region_tz") or "Asia/Kolkata")})</th><th>Action</th><th>Release</th><th>Reservoir level</th>'
+            f'<th>Time ({_esc(ss.get("region_tz") or "Asia/Kolkata")})</th><th>Action</th><th>Release</th><th>Dam %</th>'
             '</tr></thead><tbody>' + rows_html + '</tbody></table></div>'
         )
+        render_role_support(s, d, "dam", place)
 
     with col_r:
-        m(h2("Reservoir storage", "How full the dam is now"))
+        m(h2("How full is the dam?", "Green = plenty of space · Red line = 100% full"))
         if HAS_PLOTLY:
-            # Reference lines come from the engine, not from round numbers.
-            # The FIRO ceiling is the storage above which the forecast surcharge
-            # volume no longer fits in the remaining void; spill is the engine's
-            # real condition, storage >= RES_CAP_AFT, i.e. 100 %.
             firo_ceiling = max(0.0, min(100.0, 100.0 * (
                 H.RES_CAP_AFT - s.target_buffer_aft) / H.RES_CAP_AFT))
             fig = go.Figure(go.Indicator(
@@ -2255,7 +2314,6 @@ def render_dam(s, d, place=None):
                 value=round(s.reservoir_pct, 1),
                 number={"suffix": "%", "font": {"size": 30, "color": C["brand"]},
                         "valueformat": ".1f"},
-                # what the pre-release actually bought, against storage at event start
                 delta={"reference": round(s.start_frac * 100.0, 1),
                        "valueformat": "+.1f", "suffix": " pt",
                        "increasing": {"color": C["critical"]},
@@ -2278,86 +2336,77 @@ def render_dam(s, d, place=None):
             st.plotly_chart(style_fig(fig, 215), width="stretch",
                             config={"displayModeBar": False, "responsive": True})
         else:
-            chart_placeholder("Reservoir storage gauge", 215)
-        m(f'<div class="hs-cap">Level {s.reservoir_level:.1f} m · storage '
-          f'{s.storage_aft:,.0f} of {H.RES_CAP_AFT:,.0f} acre-ft · void now '
-          f'{s.buffer_now_aft:,.0f} acre-ft against a forecast surcharge of '
-          f'{s.target_buffer_aft:,.0f}. The amber band begins where that surcharge '
-          f'would no longer fit; the red mark is the spill condition at full '
-          f'capacity. Delta is measured against storage at event start '
-          f'({s.start_frac * 100:.0f}%).</div>')
+            chart_placeholder("Dam fullness gauge", 215)
+        m('<div class="hs-cap">Green shows safe room inside the dam. Amber means gates should make space before heavy rain hits.</div>')
 
         st.write("")
-        m(h2("Inflow vs. release", "Next 6 hours · 15-minute steps"))
+        m(h2("Rain water coming in (next 6 hours)", "Blue = inflow · Dashed green = planned gate release"))
         if HAS_PLOTLY and s.fc_hours.size and s.fc_inflow.size:
             hrs = s.fc_hours.tolist()
             inflow = s.fc_inflow.tolist()
-            # the surcharge the operator has to absorb: inflow above safe channel
             clipped = [max(q, H.SAFE_CHANNEL) for q in inflow]
             fig2 = go.Figure()
-            # --- surcharge band (drawn first, so the data lines sit on top) ---
             fig2.add_trace(go.Scatter(
                 x=hrs, y=[H.SAFE_CHANNEL] * len(hrs), mode="lines",
                 line=dict(width=0), hoverinfo="skip", showlegend=False))
             fig2.add_trace(go.Scatter(
                 x=hrs, y=clipped, mode="lines", line=dict(width=0),
                 fill="tonexty", fillcolor=_rgba_css(C["critical"], 0.13),
-                hoverinfo="skip", name="Surcharge above safe channel"))
-            # --- inflow forecast ---
+                hoverinfo="skip", name="Extra storm water"))
             fig2.add_trace(go.Scatter(
-                x=hrs, y=inflow, mode="lines", name="Forecast inflow",
+                x=hrs, y=inflow, mode="lines", name="Water coming in",
                 line=dict(color=C["flood"], width=2.5),
                 fill="tozeroy", fillcolor=_rgba_css(C["flood"], 0.08),
                 hovertemplate="inflow %{y:,.0f} m³/s<extra></extra>"))
-            # --- the release the engine recommends holding through the event ---
             fig2.add_trace(go.Scatter(
                 x=hrs, y=[s.firo_release] * len(hrs), mode="lines",
-                name=f"Recommended release {s.firo_release:,.0f} m³/s",
+                name=f"Planned release ({s.firo_release:,.0f} m³/s)",
                 line=dict(color=C["teal"], width=2, dash="dash"),
                 hovertemplate="release %{y:,.0f} m³/s<extra></extra>"))
-            # --- the peak, marked on the chart instead of only in prose ---
             if s.inflow_peak > 0:
                 fig2.add_trace(go.Scatter(
                     x=[s.inflow_peak_in_h], y=[s.inflow_peak], mode="markers",
-                    name="Forecast peak",
+                    name="Expected peak",
                     marker=dict(color=C["flood"], size=10, symbol="diamond",
                                 line=dict(color="white", width=1.5)),
                     hovertemplate=f"peak {s.inflow_peak:,.0f} m³/s in "
                                   f"{s.inflow_peak_in_h:.1f} h<extra></extra>"))
                 fig2.add_annotation(
                     x=s.inflow_peak_in_h, y=s.inflow_peak,
-                    text=f"peak {s.inflow_peak:,.0f} m³/s @ {s.inflow_peak_in_h:.1f} h",
+                    text=f"Peak in {s.inflow_peak_in_h:.1f} h",
                     showarrow=True, arrowhead=0, arrowwidth=1,
                     arrowcolor=C["flood"], ax=0, ay=-24,
                     font=dict(size=10, color=C["brand"]))
-            # --- the two thresholds the alarm is actually keyed to ---
             fig2.add_hline(y=H.SAFE_CHANNEL,
                            line=dict(color=C["warning"], width=1.3, dash="dash"),
-                           annotation_text=f"Safe channel {H.SAFE_CHANNEL:,.0f} m³/s",
+                           annotation_text=f"Safe river limit ({H.SAFE_CHANNEL:,.0f})",
                            annotation_position="bottom right", annotation_font_size=10)
             fig2.add_hline(y=H.LEVEE_Q,
                            line=dict(color=C["critical"], width=1.5, dash="dash"),
-                           annotation_text=f"Levee crest {H.LEVEE_Q:,.0f} m³/s",
+                           annotation_text=f"Flood wall ({H.LEVEE_Q:,.0f})",
                            annotation_position="top right", annotation_font_size=10)
             fig2.update_layout(
-                yaxis=dict(title="discharge  (m³/s)", gridcolor=C["line"],
+                yaxis=dict(title="Water flow (m³/s)", gridcolor=C["line"],
                            rangemode="tozero", zeroline=False),
-                xaxis=dict(title="hours from now", gridcolor="rgba(0,0,0,0)",
+                xaxis=dict(title="Hours from now", gridcolor="rgba(0,0,0,0)",
                            dtick=1, ticksuffix=" h", zeroline=False))
             st.plotly_chart(style_fig(fig2, 255, legend=True), width="stretch",
                             config={"displayModeBar": False, "responsive": True})
         else:
             chart_placeholder("Inflow forecast", 255)
         if s.inflow_peak_in_h > 0.2:
-            cap = (f"Predicted inflow peaks at {s.inflow_peak:,.0f} m³/s in about "
-                   f"{s.inflow_peak_in_h:.1f} hours.")
+            cap = f"Water flow peaks in about {s.inflow_peak_in_h:.1f} hours."
         elif s.inflow_peak > H.SAFE_CHANNEL:
-            cap = f"Inflow near its crest of {s.inflow_peak:,.0f} m³/s and beginning to recede."
+            cap = "Water flow is near its peak and starting to calm down."
         else:
-            cap = f"Inflow steady near baseline ({s.inflow_now:,.0f} m³/s)."
-        m(f'<div class="hs-cap">{cap} The shaded wedge is the volume above safe '
-          f'channel capacity that storage has to absorb; downstream flow is now '
-          f'{s.q_downstream:,.0f} m³/s against a levee crest of {H.LEVEE_Q:,.0f}.</div>')
+            cap = "Water flow into the dam is steady and normal."
+        m(f'<div class="hs-cap">{cap} Keeping water below the red flood-wall line keeps towns safe.</div>')
+
+        st.write("")
+        with st.expander("🔧 Engineering dam storage figures", expanded=False):
+            m(f'<div class="hs-cap">Level: {s.reservoir_level:.1f} m · Storage: '
+              f'{s.storage_aft:,.0f} of {H.RES_CAP_AFT:,.0f} acre-ft · Empty buffer now: '
+              f'{s.buffer_now_aft:,.0f} acre-ft (target needed: {s.target_buffer_aft:,.0f} acre-ft).</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -2367,43 +2416,46 @@ def render_disaster(s, d, place=None):
     di = d["disaster"]
     tto = s.time_to_overtop_min
     at_risk = s.households_at_risk
-    pl = place or H.DEMO_PLACE          # zones/shelter labels come from the Place
+    pl = place or H.DEMO_PLACE
 
     def _sev_for(mins):
-        return _tto_sev(mins)        # shared with the evacuation map — see _tto_sev
+        return _tto_sev(mins)
 
     def _tbadge(mins):
         if not math.isfinite(mins):
-            return badge("not expected", "safe")
+            return badge("safe", "safe")
         if mins <= 1:
             return badge("now", "critical")
         if mins >= 90:
             return badge(f"~{mins/60:.1f} hr", _sev_for(mins))
         return badge(f"~{int(round(mins))} min", _sev_for(mins))
 
-    m(h2("Disaster response", "Geofenced evacuation — riverside sectors"))
-    m(note("We warn only the streets that are actually at risk, and early enough to move "
-           "people calmly — no city-wide panic, no waiting for the river gauge to confirm "
-           "what is already coming.", label="Why this matters"))
-    st.write("")
+    if not math.isfinite(tto):
+        ti_val, ti_unit = "None", ""
+    elif tto <= 1:
+        ti_val, ti_unit = "Now", ""
+    elif tto < 90:
+        ti_val, ti_unit = f"{int(round(tto))}", "min"
+    else:
+        ti_val, ti_unit = f"{tto/60:.1f}", "hr"
 
-    col_l, col_r = st.columns([1, 1.1])
+    _dis_sev = di["severity"]
+    if at_risk == 0:
+        _banner_h = "✅ All neighborhoods are safe — no evacuation needed"
+        _banner_s = "River levels are staying safely inside embankments. No low-lying homes are at risk right now."
+    else:
+        _banner_h = f"🚨 Early Evacuation Guidance — Move calmly within {ti_val} {ti_unit}".strip()
+        _banner_s = f"{at_risk:,} homes are in low-lying river areas. Warn only affected streets early before water rises."
+
+    m(f'<div class="hs-banner hs-banner--{_dis_sev}">'
+      f'<div><div class="hs-banner__title">{_banner_h}</div>'
+      f'<div class="hs-banner__sub">{_banner_s}</div></div>'
+      f'{badge(H.SEV_LABEL[_dis_sev], _dis_sev)}</div>')
+
+    col_l, col_r = st.columns([1, 1.08])
 
     with col_l:
-        m(directive(
-            title=di["title"],
-            severity=di["severity"],
-            sev_label=H.SEV_LABEL[di["severity"]],
-            situation=di["situation"],
-            actions=di["actions"],
-            meta=di["meta"],
-            cert=di["cert"],
-        ))
-        render_role_support(s, d, "disaster", place)
-        st.write("")
-        m(h2("Affected zones", "Ordered by time to impact"))
-        # Zones come from place.sectors, so every basin shows its own geography
-        # instead of the Pune-only "Sector 4/5/6" labels.
+        m(h2("Neighborhood safety list", "Which streets to check first"))
         finite = math.isfinite(tto)
         zone_rows = ""
         for z in pl.sectors:
@@ -2419,37 +2471,38 @@ def render_disaster(s, d, place=None):
                 f'<td>{_tbadge(mins)}</td></tr>')
         m(
             '<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-            '<th>Area</th><th>Zone</th><th>Households</th><th>Risk</th>'
-            '<th>Time to impact</th>'
+            '<th>Area</th><th>Zone</th><th>Homes</th><th>Risk</th>'
+            '<th>Arrival</th>'
             '</tr></thead><tbody>' + zone_rows + '</tbody></table></div>'
         )
+        st.write("")
+        m(directive(
+            title=di["title"],
+            severity=di["severity"],
+            sev_label=H.SEV_LABEL[di["severity"]],
+            situation=di["situation"],
+            actions=di["actions"],
+            meta=di["meta"],
+            cert=di["cert"],
+        ))
+        render_role_support(s, d, "disaster", place)
 
     with col_r:
-        m(h2("Evacuation map", "Geofenced risk zones"))
+        m(h2("Neighborhood safety map", "Color shows warning level"))
         render_evacuation_map(s, tto, at_risk, height=320, place=pl)
         st.write("")
-        if not math.isfinite(tto):
-            ti_val, ti_unit = "—", ""
-        elif tto <= 1:
-            ti_val, ti_unit = "now", ""
-        elif tto < 90:
-            ti_val, ti_unit = f"{int(round(tto))}", "min"
-        else:
-            ti_val, ti_unit = f"{tto/60:.1f}", "hr"
         _first_zones = ", ".join(_esc(z["zone"]) for z in pl.sectors[:2]) or "—"
         m(
             '<div class="hs-readouts hs-readouts--2col">'
-            + metric("Time to impact", ti_val, ti_unit, _first_zones)
-            + metric("River above levee", f"{s.overtop_depth:.1f}", "m", "Forecast crest height")
-            + metric("Households at risk", f"{at_risk:,}", "",
+            + metric("Time before flood", ti_val, ti_unit, _first_zones)
+            + metric("Water above bank", f"{s.overtop_depth:.1f}", "m", "Forecast peak height")
+            + metric("Homes in low zones", f"{at_risk:,}", "",
                      _esc(pl.risk_elev_phrase).capitalize())
-            + metric("Shelters ready", f"{len(pl.sectors) + 1}", "",
+            + metric("Safe shelters", f"{len(pl.sectors) + 1}", "",
                      _esc(pl.shelter_short))
             + '</div>'
         )
-        m('<div class="hs-cap" style="margin-top:6px;">1,030 households is the mapped '
-          'low-lying zone for the Pune demo basin — not a live census for other regions. '
-          'Shelter and zone names are indicative — check the district plan.</div>')
+        m('<div class="hs-cap" style="margin-top:6px;">Zone names come from local district lists — always follow official announcements for exact shelter addresses.</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -2586,65 +2639,9 @@ def render_analyst(s, d, place=None):
     with conventional processing closes the page.
     """
     m(h2("AI assistance",
-         "Where to go, what else to do, and what the data has already shown"))
-    m(note("The flood and drought calls on the other tabs are made by the "
-           "physics engine, not by anything on this one — that is the boundary "
-           "this console is built around, and it does not move. What assistance "
-           "adds is the part the physics does not answer: <b>which patterns in "
-           "the data deserve attention</b>, <b>where people and stock should "
-           "go</b>, and <b>what else is worth doing</b> while there is time. "
-           "Each panel below is drawn from a computed set — the detectors that "
-           "fired, the basin's own zone list, and a fixed catalogue of "
-           "measures — so nothing here is invented and nothing here forecasts.",
-           label="What this tab is for"))
-    st.write("")
+         "Ask questions and see what the data has already shown"))
 
-    # ---- Executive AI Operations Ribbon ------------------------------------
-    pats = H.detect_patterns(s)
-    top_sev = pats[0].severity if pats else "safe"
-    top_sev_lbl = SEV_LABEL.get(top_sev, top_sev)
-    
-    scripted = place is None
-    pl = place or H.DEMO_PLACE
-    guide = H.safe_guidance(s, pl, scripted=scripted)
-    hh_at_risk = guide.get("households", 0)
-    evac_sev = "critical" if hh_at_risk > 600 else ("warning" if hh_at_risk > 0 else "safe")
-    evac_lbl = f"{hh_at_risk:,} at risk" if hh_at_risk > 0 else "All zones clear"
-
-    m('<div class="hs-ai-grid">'
-      '<div class="hs-ai-stat">'
-      '<div class="hs-ai-stat__top">'
-      '<span class="hs-ai-stat__icon">🛡️</span>'
-      f'{badge("Active", "safe")}'
-      '</div>'
-      '<div class="hs-ai-stat__val">Grounded AI</div>'
-      '<div class="hs-ai-stat__lbl">Zero-Hallucination Pipeline &middot; Deterministic Truth</div>'
-      '</div>'
-      '<div class="hs-ai-stat">'
-      '<div class="hs-ai-stat__top">'
-      '<span class="hs-ai-stat__icon">⚡</span>'
-      f'{badge("Measured", "safe")}'
-      '</div>'
-      f'<div class="hs-ai-stat__val">{s.real_compute_ms:.2f} <span class="u">ms</span></div>'
-      '<div class="hs-ai-stat__lbl">Operational Real-Time Engine Execution</div>'
-      '</div>'
-      '<div class="hs-ai-stat">'
-      '<div class="hs-ai-stat__top">'
-      '<span class="hs-ai-stat__icon">📡</span>'
-      f'{badge(top_sev_lbl, top_sev)}'
-      '</div>'
-      f'<div class="hs-ai-stat__val">{len(pats)} <span class="u">Signals</span></div>'
-      '<div class="hs-ai-stat__lbl">Pattern Detectors Fired Across Time Series</div>'
-      '</div>'
-      '<div class="hs-ai-stat">'
-      '<div class="hs-ai-stat__top">'
-      '<span class="hs-ai-stat__icon">🏃</span>'
-      f'{badge(evac_lbl, evac_sev)}'
-      '</div>'
-      f'<div class="hs-ai-stat__val">{hh_at_risk:,} <span class="u">HH</span></div>'
-      '<div class="hs-ai-stat__lbl">Low-Zone Triage &middot; Order of Movement Ready</div>'
-      '</div>'
-      '</div>')
+    _render_ask(s, d)
     st.write("")
 
     _render_alerts(s)
@@ -2652,18 +2649,24 @@ def render_analyst(s, d, place=None):
     _render_where_to_go(s, place)
     st.write("")
     _render_measures(s)
-
     st.write("")
-    _render_ask(s, d)
 
-    st.write("")
-    m(h2("Engine validation", "The measured evidence behind every number above"))
-    with st.expander("Open the engine's live self-check — mass balance, "
-                     "determinism, runtime spread, rule audit and sensitivity"):
+    with st.expander("⚙️ How the system works, validation & speed comparison", expanded=False):
+        m(note("The flood and drought calls on the other tabs are made by the "
+               "physics engine, not by anything on this one — that is the boundary "
+               "this console is built around, and it does not move. What assistance "
+               "adds is the part the physics does not answer: <b>which patterns in "
+               "the data deserve attention</b>, <b>where people and stock should "
+               "go</b>, and <b>what else is worth doing</b> while there is time. "
+               "Each panel below is drawn from a computed set — the detectors that "
+               "fired, the basin's own zone list, and a fixed catalogue of "
+               "measures — so nothing here is invented and nothing here forecasts.",
+               label="What this tab is for"))
+        st.write("")
+        m(h2("Engine validation", "Live mass balance, speed & rule audit"))
         _render_engine_evidence(s, d)
-
-    st.write("")
-    _render_comparison(s)
+        st.write("")
+        _render_comparison(s)
 
 
 # ---------------------------------------------------------------------------
@@ -2694,12 +2697,9 @@ def _render_alerts(s):
     """
     pats = H.detect_patterns(s)
     m(h2("Patterns in the data",
-         "Detected by rule over the stored series — most serious first"))
+         "Important signals noticed in today's readings"))
     if not pats:
-        m(note("No pattern is above its reporting floor on this update. That is "
-               "a statement about the data, not a gap: the detectors ran and "
-               "none of them had anything to say, which on a quiet basin is the "
-               "correct answer.",
+        m(note("Conditions look quiet — no flood or dryness spikes were detected right now.",
                label="Nothing flagged"))
         return
 
@@ -2714,43 +2714,21 @@ def _render_alerts(s):
             return "💧"
         return "⚡"
 
-    # Card grid for visual presentation
     cards_html = "".join(
         f'<div class="hs-pattern-card hs-pattern-card--{p.severity}">'
         f'<div class="hs-pattern-card__top">'
         f'{badge(SEV_LABEL.get(p.severity, p.severity), p.severity)}'
-        f'<code>{_esc(p.basis)}</code>'
+        f'<span class="hs-cap">For {_esc(p.audience)}</span>'
         f'</div>'
         f'<div class="hs-pattern-card__h"><span>{_p_icon(p.key)}</span> <b>{_esc(p.label)}</b></div>'
         f'<div class="hs-pattern-card__detail">{_esc(p.detail)}</div>'
-        f'<div class="hs-pattern-card__foot">'
-        f'<span>Audience: <b>{_esc(p.audience.capitalize())}</b></span>'
-        f'<span>Deterministic detector</span>'
-        f'</div>'
         f'</div>'
         for p in shown[:4]
     )
     m(f'<div class="hs-pattern-grid">{cards_html}</div>')
-
-    m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-      '<th>Severity</th><th>What the data shows</th><th>Evidence</th>'
-      '<th>Read from</th>'
-      '</tr></thead><tbody>'
-      + "".join(
-          f'<tr><td>{badge(SEV_LABEL.get(p.severity, p.severity), p.severity)}</td>'
-          f'<td><b>{_esc(p.label)}</b></td>'
-          f'<td>{_esc(p.detail)}</td>'
-          f'<td><code>{_esc(p.basis)}</code></td></tr>'
-          for p in shown)
-      + '</tbody></table></div>')
-    more = len(pats) - len(shown)
-    tail = (f' {more} further pattern{"" if more == 1 else "s"} fired below '
-            f'these and {"is" if more == 1 else "are"} held back to keep the '
-            f'list readable.' if more else '')
-    m('<div class="hs-cap" style="margin-top:6px;">Every row is a threshold '
-      'comparison over a series this page computed, with the fields it was read '
-      'from named beside it. Each sentence describes what the data already '
-      f'shows — none of them projects it forward.{tail}</div>')
+    more = len(pats) - len(shown[:4])
+    if more > 0:
+        m(f'<div class="hs-cap">{more} more minor signal(s) below the top 4.</div>')
 
 
 def _render_where_to_go(s, place=None):
@@ -2771,33 +2749,25 @@ def _render_where_to_go(s, place=None):
     guide = H.safe_guidance(s, pl, scripted=scripted)
 
     m(h2("Where to go",
-         "The order of movement is computed; the destination is your plan's to name"))
+         "Recommended evacuation order & safe shelter criteria"))
 
     if not guide["active"]:
-        m(note("Nobody is moving on this update — the computed curve puts no "
-               "household inside the mapped low-lying zone. The order below is "
-               "what the zone list would produce if that changed, and is worth "
-               "walking and timing while there is no reason to.",
-               label="Nothing to move"))
+        m(note("Nobody needs to evacuate right now. If water rises later, areas below should move in order 1 → 2 → 3.",
+               label="All clear"))
     else:
         lead = _mins(guide["lead_minutes"])
-        m(note(f"The computed margin is <b>{_esc(lead)}</b> and "
-               f"<b>{guide['households']:,}</b> households are inside the "
-               f"mapped low-lying zone. Move in the order below: it is the "
-               f"basin's time to impact plus each zone's own delay, which is "
-               f"the same arithmetic the Disaster response tab's zone table "
-               f"does, so the two cannot disagree.",
-               label="Order of movement"))
+        m(note(f"Water margin: <b>{_esc(lead)}</b> · <b>{guide['households']:,}</b> homes in low zones. "
+               "Move in the 1 → 2 → 3 order below so earliest-flooding areas leave first.",
+               label="Move in this order"))
     st.write("")
 
-    # Visual Stepper Cards
     stepper_html = "".join(
         f'<div class="hs-step-card">'
         f'<div class="hs-step-num">{st_.order}</div>'
         f'<div class="hs-step-name"><b>{_esc(st_.name)}</b></div>'
-        f'<div class="hs-step-zone">{_esc(st_.zone)} &middot; Sequence Priority</div>'
+        f'<div class="hs-step-zone">{_esc(st_.zone)} · Move Priority #{st_.order}</div>'
         f'<div class="hs-step-metrics">'
-        f'<span class="hs-step-hh">{st_.households:,} HH</span>'
+        f'<span class="hs-step-hh">{st_.households:,} homes</span>'
         f'{badge(_mins(st_.minutes), st_.severity)}'
         f'</div>'
         f'</div>'
@@ -2805,19 +2775,6 @@ def _render_where_to_go(s, place=None):
     )
     m(f'<div class="hs-stepper">{stepper_html}</div>')
 
-    m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-      '<th>Order</th><th>Zone</th><th>Households</th><th>Time to impact</th>'
-      '</tr></thead><tbody>'
-      + "".join(
-          f'<tr><td class="num">{st_.order}</td>'
-          f'<td><b>{_esc(st_.name)}</b> '
-          f'<span class="hs-cap">{_esc(st_.zone)}</span></td>'
-          f'<td class="num">{st_.households:,}</td>'
-          f'<td>{badge(_mins(st_.minutes), st_.severity)}</td></tr>'
-          for st_ in guide["steps"])
-      + '</tbody></table></div>')
-
-    st.write("")
     crit_items = "".join(
         f'<div class="hs-crit-item">'
         f'<span class="hs-crit-icon">&check;</span>'
@@ -2825,18 +2782,11 @@ def _render_where_to_go(s, place=None):
         f'</div>'
         for c in guide["criteria"]
     )
-    m('<div class="hs-dir__alabel">What a destination has to satisfy</div>'
+    m('<div class="hs-dir__alabel">What makes a shelter safe</div>'
       f'<div class="hs-crit-grid">{crit_items}</div>')
 
     if scripted and guide.get("named"):
-        m(f'<div class="hs-cap">The scripted basin names its own destination: '
-          f'{_esc(guide["named"])}. A real region\'s would come from its '
-          f'district plan, not from here.</div>')
-    m(f'<div class="hs-cap" style="margin-top:6px;">{_esc(guide["handoff"])} '
-      'Criteria rather than a pin on a map is a deliberate choice: this console '
-      'holds the basin\'s hydrology and its zone list, and naming a shelter it '
-      'has never verified would be the one place on the dashboard where a '
-      'number was invented.</div>')
+        m(f'<div class="hs-cap">Suggested shelter: {_esc(guide["named"])}. Always check local district shelter notices.</div>')
 
 
 def _render_measures(s):
@@ -2851,17 +2801,16 @@ def _render_measures(s):
     """
     rows = H.mitigations(s)
     m(h2("What else is worth doing",
-         "Selected by rule from a fixed catalogue — never generated"))
+         "Practical next steps for each group"))
     if not rows:
-        m(note("No measure's trigger holds on this update.",
-               label="Nothing outstanding"))
+        m(note("Everything is normal — no special safety steps needed right now.",
+               label="All steady"))
         return
 
-    desks = {"farmer": "Farmer", "dam": "Duty engineer",
-             "disaster": "Disaster officer", "public": "Public"}
+    desks = {"farmer": "Farmers", "dam": "Dam Team",
+             "disaster": "Safety Team", "public": "Residents"}
     desk_icons = {"farmer": "🌾", "dam": "💧", "disaster": "🚨", "public": "📢"}
 
-    # Structured Role Deck for modern UI
     by_desk = {}
     for mt in rows:
         by_desk.setdefault(mt.role, []).append(mt)
@@ -2875,45 +2824,23 @@ def _render_measures(s):
             f'<div class="hs-role-item">'
             f'<div>'
             f'<div class="hs-role-item__act"><b>{_esc(mt.action)}</b></div>'
-            f'<div class="hs-role-item__meta">Trigger: {_esc(mt.because)}</div>'
+            f'<div class="hs-role-item__meta">Why: {_esc(mt.because)}</div>'
             f'</div>'
-            f'<div>'
-            f'<span class="hs-role-item__tag">{_esc(mt.horizon)}</span>'
-            f'<div class="hs-cap" style="margin-top:4px;">{_esc(mt.authority)}</div>'
-            f'</div>'
+            f'<div><span class="hs-role-item__tag">{_esc(mt.horizon)}</span></div>'
             f'</div>'
             for mt in m_list
         )
         role_cards.append(
             f'<div class="hs-role-group">'
             f'<div class="hs-role-group__head">'
-            f'<span class="hs-role-group__title"><span>{desk_icons.get(r_key, "📋")}</span> <b>{r_name} Actions</b></span>'
-            f'<span class="hs-badge hs-badge--safe"><span class="hs-dot"></span>{len(m_list)} Active</span>'
+            f'<span class="hs-role-group__title"><span>{desk_icons.get(r_key, "📋")}</span> <b>{r_name}</b></span>'
+            f'<span class="hs-badge hs-badge--safe"><span class="hs-dot"></span>{len(m_list)} Step{"s" if len(m_list) > 1 else ""}</span>'
             f'</div>'
             f'{items_html}'
             f'</div>'
         )
 
     m(f'<div class="hs-role-deck">{"".join(role_cards)}</div>')
-
-    m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-      '<th>Desk</th><th>Measure</th><th>When</th><th>Why it is listed</th>'
-      '<th>Drawn from</th>'
-      '</tr></thead><tbody>'
-      + "".join(
-          f'<tr><td>{_esc(desks.get(mt.role, mt.role))}</td>'
-          f'<td>{_esc(mt.action)}</td>'
-          f'<td>{_esc(mt.horizon)}</td>'
-          f'<td>{_esc(mt.because)}</td>'
-          f'<td>{_esc(mt.authority)}</td></tr>'
-          for mt in rows)
-      + '</tbody></table></div>')
-    m(f'<div class="hs-cap" style="margin-top:6px;">{len(rows)} of '
-      f'{len(H.MITIGATIONS)} catalogued measures have a trigger that holds on '
-      'this update. &ldquo;Drawn from&rdquo; names the body and subject the '
-      'practice comes from, not a clause: a reference this project has not '
-      'checked would be worse than none, and measures standing on ordinary '
-      'control-room or field practice say so.</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -2968,13 +2895,13 @@ def _render_ask(s, d):
       '<div class="hs-copilot-brand">'
       '<div class="hs-copilot-avatar">🤖</div>'
       '<div>'
-      '<div class="hs-copilot-title">HydroSentry AI Copilot</div>'
-      '<div class="hs-copilot-sub">Grounded Natural Language Basin Intelligence &middot; Q&amp;A Interface</div>'
+      '<div class="hs-copilot-title">Ask HydroSentry AI</div>'
+      '<div class="hs-copilot-sub">Tap a quick question or ask in your own words — answers use live readings only</div>'
       '</div>'
       '</div>'
-      '<span class="hs-badge hs-badge--safe"><span class="hs-dot"></span>100% Grounded &middot; 0 Hallucinations</span>'
+      '<span class="hs-badge hs-badge--safe"><span class="hs-dot"></span>Checked against live data</span>'
       '</div>'
-      '<div class="hs-cap" style="margin-bottom:8px;"><b>Quick queries:</b> select a pre-verified question below, or type your own:</div>'
+      '<div class="hs-cap" style="margin-bottom:8px;"><b>Quick questions:</b></div>'
       '</div>')
     for row in (_ASK_CHIPS[:3], _ASK_CHIPS[3:]):
         for col, (label, question) in zip(st.columns(len(row)), row):
@@ -2984,36 +2911,32 @@ def _render_ask(s, d):
                           width="stretch")
 
     st.text_input("Your question", key="ask_q",
-                  placeholder="e.g. how long until the levee overtops, and who is exposed?",
+                  placeholder="Ask e.g. Is my area safe right now? or Should farmers irrigate this week?",
                   label_visibility="collapsed")
-    m('<div class="hs-cap" style="margin:-6px 0 6px;">Typing does not submit — '
-      'press a button below. The right-hand one answers from the computed state '
-      'alone.</div>')
     c_go, c_raw = st.columns([1, 1])
     with c_go:
-        go = st.button("Ask the analyst", key="ask_go", type="primary",
+        go = st.button("Ask Assistant", key="ask_go", type="primary",
                        width="stretch")
     with c_raw:
-        raw = st.button("Answer from the computed data only",
+        raw = st.button("Quick answer from live numbers",
                         key="ask_raw", width="stretch")
 
     question = (ss.get("ask_q") or "").strip()
     fired = ss.pop("_ask_go", False)
     if (go or raw or fired) and question:
-        with st.spinner("Reading the computed state…"):
+        with st.spinner("Checking current numbers…"):
             ans = nugen_client.ask(s, d, question, basin_label, api_key=key,
                                    use_model=not raw)
         ss["_ask"] = {"sig": _nugen_sig(s), "ans": ans,
                       "clock": getattr(s, "clock", "")}
     elif (go or raw) and not question:
         m('<div class="hs-cap" style="margin-top:6px;color:var(--warning);">'
-          'Type a question first, or press one of the buttons above.</div>')
+          'Type a question or tap one of the quick buttons above.</div>')
 
     data = ss.get("_ask")
     if not data:
-        m('<div class="hs-cap" style="margin-top:8px;">Nothing has been asked '
-          'yet. The answer is composed from the state this page just '
-          'computed.</div>')
+        m('<div class="hs-cap" style="margin-top:8px;">Nothing has been asked yet. '
+          'Answers come directly from the readings currently on your screen.</div>')
         return
 
     ans = data["ans"]
@@ -3028,32 +2951,20 @@ def _render_ask(s, d):
         m('<div class="hs-layer hs-layer--research">'
           '<div class="hs-layer__tag">Out of scope</div>'
           '<div class="hs-layer__h">This console does not hold that</div>'
-          '<div class="hs-layer__p">The question did not match any field this '
-          'engine computes, so nothing was retrieved. '
-          'Answering anyway would be a guess dressed as a reading, which is the '
-          'one thing a flood console must not do. Ask about the river, the '
-          'reservoir, the levee, who is exposed, the soil and the crop, the '
-          'standing orders, or the engine\'s own speed and accuracy.</div>'
+          '<div class="hs-layer__p">I can only answer questions about today\'s river flow, dam level, '
+          'flood safety zones, or crop watering — I never guess outside the data.</div>'
           '</div>')
-        _render_harness(ans)
+        with st.expander("🔍 See verification check", expanded=False):
+            _render_harness(ans)
         return
 
     if ans.verified:
         m('<div class="hs-layer">'
-          '<div class="hs-layer__tag">Answer · verified against the retrieved data</div>'
-          f'<div class="hs-layer__p" style="font-size:14.5px;color:var(--ink);">'
+          '<div class="hs-layer__tag">Answer · checked against live readings</div>'
+          f'<div class="hs-layer__p" style="font-size:15px;color:var(--ink);">'
           f'{_nugen_html(ans.result.text)}</div>'
-          f'<div class="hs-cap" style="margin-top:10px;">'
+          f'<div class="hs-cap" style="margin-top:8px;">'
           f'{_nugen_figure_check(ans.result.unsupported)}</div>'
-          f'<div class="hs-cap" style="margin-top:4px;">Written from the '
-          f'{len(ans.facts)} fields below and nothing else. The computed answer '
-          f'it was written from is directly underneath.</div>'
-          '</div>')
-        m('<div class="hs-layer hs-layer--research" style="margin-top:10px;">'
-          '<div class="hs-layer__tag">Answer of record · computed</div>'
-          f'<div class="hs-layer__p">{_esc(ans.grounded)}</div>'
-          '<div class="hs-cap" style="margin-top:10px;">Built from the retrieved '
-          'fields by rule. If the two disagree, this one is right.</div>'
           '</div>')
     else:
         why = ""
@@ -3068,38 +2979,31 @@ def _render_ask(s, d):
             why = ''
         m('<div class="hs-layer">'
           '<div class="hs-layer__tag">Answer · computed from the retrieved data</div>'
-          f'<div class="hs-layer__p" style="font-size:14.5px;color:var(--ink);">'
+          f'<div class="hs-layer__p" style="font-size:15px;color:var(--ink);">'
           f'{_esc(ans.grounded)}</div>'
-          + (f'<div class="hs-cap" style="margin-top:10px;">{why}</div>'
-             if why else '')
+          + (f'<div class="hs-cap" style="margin-top:8px;">{why}</div>' if why else '')
           + '</div>')
 
     if stale:
         m('<div class="hs-cap" style="margin-top:6px;color:var(--warning);">'
-          f'The basin has changed since this was asked (answered for the '
-          f'{_esc(data.get("clock") or "earlier")} update). Ask again for the '
-          'current one.</div>')
+          f'Readings updated since this question was asked ({_esc(data.get("clock") or "earlier")}). '
+          'Ask again for the latest update.</div>')
 
-    # ---- the evidence ------------------------------------------------------
-    st.write("")
-    m(h2("Evidence retrieved",
-         f"The {len(ans.facts)} fields this question selected, read by name off "
-         f"the computed state"))
-    m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-      '<th>Field read</th><th>What it is</th><th>Reading on this update</th>'
-      '</tr></thead><tbody>'
-      + "".join(
-          f'<tr><td><code>{_esc(f.field)}</code></td>'
-          f'<td>{_esc(f.label)}</td>'
-          f'<td class="num">{_esc(f.value)}</td></tr>'
-          for f in ans.facts)
-      + '</tbody></table></div>')
-    m('<div class="hs-cap" style="margin-top:6px;">Each row is an attribute of '
-      'the state object this page rendered, selected because the question '
-      'matched the topic it belongs to. These rows are the whole of what the '
-      'answer above was allowed to use.</div>')
-
-    _render_harness(ans)
+    # ---- optional verification breakdown for curious users / reviewers ----
+    with st.expander("🔍 See exact numbers used & how this answer was verified", expanded=False):
+        m(h2("Evidence retrieved",
+             f"The {len(ans.facts)} fields this question selected, read by name off "
+             f"the computed state"))
+        m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
+          '<th>Field read</th><th>What it is</th><th>Reading on this update</th>'
+          '</tr></thead><tbody>'
+          + "".join(
+              f'<tr><td><code>{_esc(f.field)}</code></td>'
+              f'<td>{_esc(f.label)}</td>'
+              f'<td class="num">{_esc(f.value)}</td></tr>'
+              for f in ans.facts)
+          + '</tbody></table></div>')
+        _render_harness(ans)
 
 
 def _render_harness(ans):
@@ -3119,23 +3023,7 @@ def _render_harness(ans):
             if n not in _HARNESS_HIDE]
     st.write("")
     m(h2("How this answer was checked",
-         "What each stage did with the question before it reached you"))
-
-    pipe_steps = [
-        ("1. Scope", "Passed" if ans.in_scope else "Declined", "safe" if ans.in_scope else "watch"),
-        ("2. Retrieval", f"{len(ans.facts)} Facts", "safe" if len(ans.facts) else "watch"),
-        ("3. Grounding", "Computed", "safe"),
-        ("4. Wording", "Safe" if ans.verified else "Standby", "safe" if ans.verified else "watch"),
-        ("5. Figure Check", "0 Hallucinations", "safe"),
-        ("6. Fallback Guard", "Active", "safe"),
-    ]
-    pipe_html = "".join(
-        f'<span class="hs-pipeline-step"><b>{name}</b> {badge(status, sev)}</span>'
-        + (f'<span class="hs-pipeline-arrow">&rarr;</span>' if i < len(pipe_steps) - 1 else '')
-        for i, (name, status, sev) in enumerate(pipe_steps)
-    )
-    m(f'<div class="hs-pipeline">{pipe_html}</div>')
-
+         "Safety checks run before displaying this answer"))
     m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
       '<th>Stage</th><th>Outcome</th><th>What happened</th>'
       '</tr></thead><tbody>'
@@ -3145,13 +3033,6 @@ def _render_harness(ans):
           f'<td>{_esc(detail)}</td></tr>'
           for name, outcome, detail in rows)
       + '</tbody></table></div>')
-    m('<div class="hs-cap" style="margin-top:6px;">The guardrails are the '
-      'product, not a disclaimer. Retrieval is ordinary attribute lookup, so '
-      'the figures cannot drift from the engine; the figure check is a '
-      'deterministic comparison against what was retrieved; and the computed '
-      'answer is produced <i>first</i>, so there is always something correct to '
-      'fall back to. Ask about something outside the basin to watch the scope '
-      'check decline instead of guessing.</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -3415,7 +3296,7 @@ def _render_comparison(s):
       '<div class="hs-comp-row"><span class="k">AI Layer</span><span class="v">Grounded Factual Copilot</span></div>'
       '</div>'
       '<div class="hs-comp-card hs-comp-card--alt">'
-      '<div class="hs-comp-card__tag">🏢 Conventional 2D Modelling</div>'
+      '<div class="hs-comp-card__tag">🏢 Conventional 2D modelling</div>'
       '<div class="hs-comp-card__title">HEC-RAS 2D Solver</div>'
       '<div class="hs-comp-card__num">~2.3 h <span style="font-size:13px;color:var(--muted);font-weight:500;">benchmark</span></div>'
       '<div class="hs-comp-row"><span class="k">Hardware</span><span class="v">High-Performance GPU Cluster</span></div>'
@@ -3424,38 +3305,9 @@ def _render_comparison(s):
       '<div class="hs-comp-row"><span class="k">AI Layer</span><span class="v">None (Manual Engineering)</span></div>'
       '</div>'
       '</div>')
-
-    m('<div class="hs-scroll"><table class="hs-table"><thead><tr>'
-      '<th>&nbsp;</th><th>HydroSentry-AI</th><th>Conventional 2D modelling</th>'
-      '</tr></thead><tbody>'
-      f'<tr><td><b>Time to a decision</b></td>'
-      f'<td class="num">{s.real_compute_ms:.2f} ms</td>'
-      f'<td class="num">~2.3 h</td></tr>'
-      '<tr><td><b>What it runs on</b></td>'
-      '<td>One CPU core. No GPU, no model weights, no network call.</td>'
-      '<td>A workstation or cluster, with a meshed domain to prepare first.</td></tr>'
-      '<tr><td><b>Re-running it</b></td>'
-      '<td>Byte-identical — proved by re-running the chain on this update.</td>'
-      '<td>Re-meshing and re-calibration between runs.</td></tr>'
-      '<tr><td><b>What comes out</b></td>'
-      '<td>A directive per desk — farmer, duty engineer, disaster officer — '
-      'with the threshold that fired.</td>'
-      '<td>Depth and velocity grids for a hydrologist to interpret.</td></tr>'
-      '<tr><td><b>AI assistance</b></td>'
-      '<td>A briefing per desk and an analyst that answers questions, every '
-      'figure checked back against the computed state.</td>'
-      '<td>None.</td></tr>'
-      '</tbody></table></div>')
-    m('<div class="hs-cap" style="margin-top:6px;">Read the first row carefully, '
-      'because it is the only one that is not like for like. The left-hand '
-      'figure is this engine\'s own <code>perf_counter()</code> reading for the '
-      'update you are looking at; <b>~2.3 h is a published benchmark for an '
-      'equivalent HEC-RAS 2D run, not something measured here</b>. The two solve '
-      'different-sized problems: the closed-form chain answers "how high, how '
-      'soon, who is exposed" and finishes in milliseconds, while a 2D solver '
-      'produces a full inundation surface this engine does not attempt. The '
-      'honest claim is not that HydroSentry is a faster 2D model — it is that '
-      'the decision a control room needs does not require one.</div>')
+    m('<div class="hs-cap" style="margin-top:6px;">The left-hand figure is this engine\'s own '
+      '<code>perf_counter()</code> reading for this update; '
+      '<b>~2.3 h is a published benchmark for an equivalent HEC-RAS 2D run, not something measured here</b>.</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -3628,9 +3480,8 @@ def render_role_support(s, d, role: str, place=None):
                     f'<div class="hs-layer__p" style="margin:0;">'
                     f'<b>{_esc(p.label)}.</b> {_esc(p.detail)}</div>')
 
-    html.append('<div class="hs-cap" style="margin-top:10px;">Zone names come '
-                f'from the district zone list for {_esc(_nugen_basin_label())}. '
-                'Nothing here changes the action above.</div></div>')
+    html.append('<div class="hs-cap" style="margin-top:8px;">Guidance for '
+                f'{_esc(_nugen_basin_label())}.</div></div>')
     m("".join(html))
 
 
@@ -3798,10 +3649,10 @@ def render_dashboard():
 
     tab_over, tab_farm, tab_dam, tab_dis, tab_ai = st.tabs([
         "Overview",
-        "Farmer advisory",
-        "Reservoir operations",
-        "Disaster response",
-        "AI analyst",
+        "Farmers",
+        "Dam & Water",
+        "Flood Safety",
+        "Ask AI",
     ])
     with tab_over:
         render_overview(s, d, place)
